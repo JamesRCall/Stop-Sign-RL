@@ -1,0 +1,111 @@
+{
+  "verified_on": "2026-11-12",
+  "references": [
+    {
+      "key": "yuan2025fluorescentveil",
+      "title": "The Fluorescent Veil: A Stealthy and Effective Physical Adversarial Patch Against Traffic Sign Recognition",
+      "author": "Yuan, Shuai and Han, Xingshuo and Li, Hongwei and Xu, Guowen and Jiang, Wenbo and Ni, Tao and Zhao, Qingchuan and Fang, Yuguang",
+      "booktitle": "Advances in Neural Information Processing Systems",
+      "volume": "38",
+      "pages": "98864--98890",
+      "year": "2025",
+      "doi": "10.52202/085713-3303",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/8e608f20d2bc14ffe312635285e0125c-Abstract-Conference.html",
+      "cited_at": [
+        {
+          "file": "sections/01_introduction.tex",
+          "line": 11
+        },
+        {
+          "file": "sections/02_related_work.tex",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "key": "tsuruoka2025arp",
+      "title": "Trapped by Their Own Light: Deployable and Stealth Retroreflective Patch Attacks on Traffic Sign Recognition Systems",
+      "author": "Tsuruoka, Go and Sato, Takami and Chen, Qi Alfred and Nomoto, Kazuki and Kobayashi, Ryunosuke and Tanaka, Yuna and Mori, Tatsuya",
+      "journal": "arXiv preprint arXiv:2511.10050",
+      "year": "2025",
+      "doi": "10.48550/arXiv.2511.10050",
+      "url": "https://arxiv.org/abs/2511.10050",
+      "cited_at": [
+        {
+          "file": "sections/02_related_work.tex",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "key": "zimmer2026nir",
+      "title": "Targeted Physical Evasion Attacks in the Near-Infrared Domain",
+      "author": "Zimmer, Pascal and Lachnit, Simon and Zielinski, Alexander Jan and Karame, Ghassan",
+      "booktitle": "Network and Distributed System Security Symposium (NDSS)",
+      "year": "2026",
+      "doi": "10.14722/ndss.2026.231568",
+      "url": "https://www.ndss-symposium.org/wp-content/uploads/2026-s1568-paper.pdf",
+      "cited_at": [
+        {
+          "file": "sections/02_related_work.tex",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "key": "fang2026lima",
+      "title": "{LIMA}: Towards building a non-invasive and stealthy real-world adversarial attack model for traffic sign recognition systems",
+      "author": "Fang, Junbin and Shen, Yixuan and Sun, Yujing and Jiang, Canjian and Jiang, You and Pan, Hezhong and Yiu, Siu-Ming and Jiang, Zoe L.",
+      "journal": "Neural Networks",
+      "volume": "197",
+      "pages": "108497",
+      "year": "2026",
+      "doi": "10.1016/j.neunet.2025.108497",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0893608025013784",
+      "cited_at": [
+        {
+          "file": "sections/02_related_work.tex",
+          "line": 18
+        }
+      ]
+    },
+    {
+      "key": "ren2026campi",
+      "title": "{CamPI}: Physical Adversarial Examples through Camera Power Signal Injection",
+      "author": "Ren, Yanze and Lv, Mingyuan and Jiang, Qinhong and Jiang, Yan and Yan, Chen and Ji, Xiaoyu and Xu, Wenyuan",
+      "booktitle": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "pages": "6611--6620",
+      "year": "2026",
+      "url": "https://openaccess.thecvf.com/content/CVPR2026/html/Ren_CamPI_Physical_Adversarial_Examples_through_Camera_Power_Signal_Injection_CVPR_2026_paper.html",
+      "cited_at": [
+        {
+          "file": "sections/02_related_work.tex",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "key": "hao2026sapatch",
+      "title": "{SAPatch}: A Reinforcement Learning-based Framework for Spatial Adversarial Patch Attacks",
+      "author": "Hao, Longpeng and Wu, Libing and Zhang, Zhuangzhuang and Feng, Jiaqi and Yi, Li and Bao, Taiyu",
+      "booktitle": "International Joint Conference on Neural Networks (IJCNN)",
+      "pages": "1--8",
+      "year": "2026",
+      "doi": "10.1109/IJCNN69854.2026.11729359",
+      "url": "https://ieeexplore.ieee.org/abstract/document/11729359",
+      "cited_at": [
+        {
+          "file": "sections/02_related_work.tex",
+          "line": 40
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "FIPatch page numbers follow the official NeurIPS BibTeX export (98864--98890), whose pagination differs from Crossref.",
+    "LIMA uses its final 2026 volume year; the DOI and early-online date contain 2025.",
+    "ARP is cited as the 2025 arXiv preprint, rather than as an already-published December 2026 conference paper.",
+    "SAPatch bibliographic authors and pages checked against the publisher-deposited Crossref record; algorithm comparison checked against the IEEE abstract.",
+    "Only introduction, related work, and bibliography changed in the paper; experiments, figures, captions, tables, and numerical results retained."
+  ]
+}

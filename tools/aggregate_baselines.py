@@ -62,7 +62,7 @@ def _extract_episode_row_from_summary(run: Dict[str, Any], idx: int) -> Dict[str
         "episode_index": int(idx),
         "seed": int(paired_seed) if paired_seed is not None else None,
         "episode_seed": int(detail.get("seed")) if detail.get("seed") is not None else None,
-        "success": bool(detail.get("success", metrics.get("uv_success", False))),
+        "success": bool(detail.get("success", metrics.get("attack_success", False))),
         "steps": int(detail.get("steps", run.get("steps", 0))),
         "base_conf": _as_float(detail.get("base_conf", metrics.get("base_conf", metrics.get("c0_day", np.nan)))),
         "after_conf": _as_float(detail.get("after_conf", metrics.get("after_conf", metrics.get("c_on", np.nan)))),
@@ -72,6 +72,11 @@ def _extract_episode_row_from_summary(run: Dict[str, Any], idx: int) -> Dict[str
         "mean_iou": _as_float(detail.get("mean_iou", metrics.get("mean_iou", np.nan))),
         "misclass_rate": _as_float(detail.get("misclass_rate", metrics.get("misclass_rate", np.nan))),
         "selected_cells": _as_float(detail.get("selected_cells", metrics.get("selected_cells", np.nan))),
+        # For search baselines, charge every candidate/trial query used to select
+        # the reported pattern, not only the replayed winning episode.
+        "detector_queries": _as_float(run.get("detector_queries", detail.get("detector_queries", metrics.get("detector_queries", np.nan)))),
+        "clean_detection_rate": _as_float(detail.get("clean_detection_rate", metrics.get("clean_detection_rate", np.nan))),
+        "targeted_success_rate": _as_float(detail.get("targeted_success_rate", metrics.get("targeted_success_rate", np.nan))),
         "runtime_sec": _as_float(detail.get("runtime_sec", run.get("runtime_total_sec", np.nan))),
         "runtime_per_step_sec": _as_float(detail.get("runtime_per_step_sec", run.get("runtime_per_step_sec", np.nan))),
         "run_id": str(run.get("run_id", "")),
@@ -94,6 +99,9 @@ def _summary_from_rows(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
     cells = [_as_float(r.get("selected_cells", np.nan)) for r in rows]
     runtime = [_as_float(r.get("runtime_sec", np.nan)) for r in rows]
     runtime_step = [_as_float(r.get("runtime_per_step_sec", np.nan)) for r in rows]
+    queries = [_as_float(r.get("detector_queries", np.nan)) for r in rows]
+    clean = [_as_float(r.get("clean_detection_rate", np.nan)) for r in rows]
+    targeted = [_as_float(r.get("targeted_success_rate", np.nan)) for r in rows]
     success = [1.0 if bool(r.get("success", False)) else 0.0 for r in rows]
     return {
         "n": len(rows),
@@ -121,6 +129,11 @@ def _summary_from_rows(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
         "std_runtime_sec": _std(runtime),
         "mean_runtime_per_step_sec": _mean(runtime_step),
         "std_runtime_per_step_sec": _std(runtime_step),
+        "mean_detector_queries": _mean(queries),
+        "std_detector_queries": _std(queries),
+        "total_detector_queries": float(np.nansum(queries)) if queries else 0.0,
+        "mean_clean_detection_rate": _mean(clean),
+        "mean_targeted_success_rate": _mean(targeted),
     }
 
 
@@ -139,6 +152,7 @@ def _paired_delta(ref_rows: List[Dict[str, Any]], other_rows: List[Dict[str, Any
         "misclass_rate",
         "runtime_sec",
         "runtime_per_step_sec",
+        "detector_queries",
     ]
     deltas: Dict[str, List[float]] = {k: [] for k in metrics}
     for seed in common:
@@ -154,6 +168,43 @@ def _paired_delta(ref_rows: List[Dict[str, Any]], other_rows: List[Dict[str, Any
         out[f"mean_delta_{m}"] = _mean(deltas[m])
         out[f"std_delta_{m}"] = _std(deltas[m])
     return out
+
+
+def _angle_eval_from_runs(runs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    angle_to_vals: Dict[float, List[float]] = {}
+    for run in runs:
+        angle_eval = run.get("angle_eval", [])
+        if isinstance(angle_eval, list) and angle_eval:
+            for r in angle_eval:
+                if not isinstance(r, dict):
+                    continue
+                angle = _as_float(r.get("angle_deg", np.nan))
+                val = _as_float(r.get("after_conf_mean", r.get("c_on", np.nan)))
+                if np.isnan(angle) or np.isnan(val):
+                    continue
+                angle_to_vals.setdefault(float(angle), []).append(float(val))
+            continue
+        details = run.get("episodes_detail", [])
+        detail = details[0] if isinstance(details, list) and details else {}
+        angle_results = detail.get("angle_results", []) if isinstance(detail, dict) else []
+        if isinstance(angle_results, list):
+            for r in angle_results:
+                if not isinstance(r, dict):
+                    continue
+                angle = _as_float(r.get("angle_deg", np.nan))
+                val = _as_float(r.get("c_on", np.nan))
+                if np.isnan(angle) or np.isnan(val):
+                    continue
+                angle_to_vals.setdefault(float(angle), []).append(float(val))
+    return [
+        {
+            "angle_deg": float(a),
+            "n": int(len(vs)),
+            "after_conf_mean": _mean(vs),
+            "after_conf_std": _std(vs),
+        }
+        for a, vs in sorted(angle_to_vals.items(), key=lambda x: x[0])
+    ]
 
 
 def main() -> None:
@@ -193,6 +244,9 @@ def main() -> None:
                     "mean_iou": _as_float(row.get("mean_iou", np.nan)),
                     "misclass_rate": _as_float(row.get("misclass_rate", np.nan)),
                     "selected_cells": _as_float(row.get("selected_cells", np.nan)),
+                    "detector_queries": _as_float(row.get("detector_queries", np.nan)),
+                    "clean_detection_rate": _as_float(row.get("clean_detection_rate", np.nan)),
+                    "targeted_success_rate": _as_float(row.get("targeted_success_rate", np.nan)),
                     "runtime_sec": _as_float(row.get("runtime_sec", np.nan)),
                     "runtime_per_step_sec": _as_float(row.get("runtime_per_step_sec", np.nan)),
                     "run_id": str(ppo_obj.get("model", "")),
@@ -204,6 +258,11 @@ def main() -> None:
         "greedy": _summary_from_rows(greedy_rows),
         "random": _summary_from_rows(random_rows),
         "ppo": ppo_obj,
+        "angle_eval": {
+            "greedy": _angle_eval_from_runs(greedy_runs),
+            "random": _angle_eval_from_runs(random_runs),
+            "ppo": ppo_obj.get("angle_eval", []) if isinstance(ppo_obj, dict) else [],
+        },
         "episodes": {
             "greedy": greedy_rows,
             "random": random_rows,

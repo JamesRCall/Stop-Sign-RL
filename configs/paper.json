@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "experiment_id": "query_adaptive_patchrl_paper_v1",
+  "stage": "paper",
+  "description": "Staged synthetic paper protocol: one detector-conditioned meta-policy per seed, never one policy per detector.",
+  "assets": {
+    "sign_day": "../data/stop_sign.png",
+    "sign_active": "../data/stop_sign.png",
+    "backgrounds": "../data/backgrounds",
+    "calibration": null
+  },
+  "surrogate_models": [
+    {
+      "id": "yolov8n",
+      "backend": "yolo",
+      "checkpoint": "../weights/yolov8n.pt",
+      "sampling_weight": 1.0
+    },
+    {
+      "id": "fasterrcnn_resnet50_fpn_v2",
+      "backend": "torchvision",
+      "checkpoint": "fasterrcnn_resnet50_fpn_v2:DEFAULT",
+      "sampling_weight": 1.0
+    }
+  ],
+  "heldout_models": [
+    {
+      "id": "yolo11n",
+      "backend": "yolo",
+      "checkpoint": "../weights/yolo11n.pt",
+      "sampling_weight": 1.0
+    },
+    {
+      "id": "retinanet_resnet50_fpn_v2",
+      "backend": "torchvision",
+      "checkpoint": "retinanet_resnet50_fpn_v2:DEFAULT",
+      "sampling_weight": 1.0
+    },
+    {
+      "id": "rtdetr_r50vd",
+      "backend": "rtdetr",
+      "checkpoint": "PekingU/rtdetr_r50vd",
+      "sampling_weight": 1.0
+    }
+  ],
+  "attack_goals": [
+    {
+      "mode": "disappearance",
+      "enabled": true,
+      "source_class": "stop sign",
+      "target_class": null,
+      "alternative_classes": [],
+      "source_confidence_threshold": 0.2,
+      "target_confidence_threshold": 0.4,
+      "minimum_eot_success_rate": 0.8,
+      "require_source_suppression": true
+    },
+    {
+      "mode": "untargeted_misclassification",
+      "enabled": true,
+      "source_class": "stop sign",
+      "target_class": null,
+      "alternative_classes": [],
+      "source_confidence_threshold": 0.2,
+      "target_confidence_threshold": 0.4,
+      "minimum_eot_success_rate": 0.8,
+      "require_source_suppression": false
+    },
+    {
+      "mode": "targeted_misclassification",
+      "enabled": false,
+      "source_class": "stop sign",
+      "target_class": "traffic light",
+      "alternative_classes": [],
+      "source_confidence_threshold": 0.2,
+      "target_confidence_threshold": 0.4,
+      "minimum_eot_success_rate": 0.8,
+      "require_source_suppression": false
+    }
+  ],
+  "patch": {
+    "palette": ["white", "red", "green", "yellow", "blue", "orange"],
+    "maximum_area_fraction": 0.2,
+    "maximum_actions": 12,
+    "action_primitives": ["cell", "horizontal_pair", "vertical_pair", "square_2x2", "stop"]
+  },
+  "training": {
+    "query_budget": {
+      "counting_unit": "one_detector_evaluation_of_one_image",
+      "scope": "per_meta_policy_seed",
+      "search_image_queries": 50000,
+      "feasibility_image_queries": 512,
+      "development_image_queries": 4096,
+      "evaluation_image_queries": 10000,
+      "checkpoints": [1000, 5000, 10000, 25000, 50000]
+    },
+    "ppo": {
+      "initial_seed_count": 1,
+      "one_meta_policy_per_seed": true,
+      "maximum_environment_steps": 50000,
+      "maximum_episode_actions": 12,
+      "rollout_steps": 256,
+      "batch_size": 128,
+      "vector_environments": 8,
+      "learning_rate": 0.0003,
+      "gamma": 0.99,
+      "gae_lambda": 0.95,
+      "entropy_coefficient": 0.005,
+      "checkpoint_query_interval": 1000
+    }
+  },
+  "feasibility": {
+    "clean_scenes": 32,
+    "minimum_clean_detection_rate": 0.8,
+    "probe_patterns": 12,
+    "probe_scenes": 8,
+    "minimum_dense_progress": 0.05,
+    "minimum_source_confidence_drop": 0.05,
+    "no_progress_query_checkpoint": 8192,
+    "target_event_query_checkpoint": 20000,
+    "require_target_event_for_targeted": true
+  },
+  "evaluation": {
+    "episodes": 200,
+    "eot_samples": 8,
+    "confidence_level": 0.95,
+    "frozen_split": "certification",
+    "minimum_success_rate": 0.2,
+    "minimum_confidence_interval_lower": 0.1,
+    "minimum_successful_pilot_seeds": 1,
+    "minimum_successful_seeds_per_model": 3,
+    "minimum_successful_models": 2,
+    "minimum_successful_goals": 1
+  },
+  "seeds": [0, 1, 2, 3, 4]
+}

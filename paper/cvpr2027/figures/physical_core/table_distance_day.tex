@@ -1,0 +1,39 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Day confidence by distance. Entries average five angles and three files per angle. Distances before the slash are measured; values after the slash are the 2.5$\times$ full-scale angular-size equivalents. All inference uses the original full images.}
+\label{tab:physical_distance_day}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrrr}
+\toprule
+ & & \multicolumn{10}{c}{Measured distance / full-scale angular-size equivalent} \\
+\cmidrule(lr){3-12}
+Detector & Material & \multicolumn{2}{c}{1 m / 2.5 m} & \multicolumn{2}{c}{2 m / 5 m} & \multicolumn{2}{c}{3 m / 7.5 m} & \multicolumn{2}{c}{4 m / 10 m} & \multicolumn{2}{c}{5 m / 12.5 m} \\
+ & & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ \\
+\midrule
+YOLOv8 & Clean & 0.888 & 0.929 & 0.861 & 0.900 & 0.831 & 0.846 & 0.512 & 0.725 & 0.100 & 0.526 \\
+ & Paint & 0.924 & 0.923 & 0.903 & 0.902 & 0.801 & 0.720 & 0.442 & 0.392 & 0.134 & 0.118 \\
+ & Spray & 0.907 & 0.917 & 0.904 & 0.909 & 0.798 & 0.696 & 0.362 & 0.400 & 0.084 & 0.102 \\
+\midrule
+YOLOv11 & Clean & 0.933 & 0.924 & 0.856 & 0.872 & 0.916 & 0.825 & 0.775 & 0.415 & 0.099 & 0.269 \\
+ & Paint & 0.925 & 0.927 & 0.904 & 0.915 & 0.931 & 0.916 & 0.629 & 0.720 & 0.170 & 0.192 \\
+ & Spray & 0.932 & 0.927 & 0.920 & 0.886 & 0.943 & 0.854 & 0.514 & 0.619 & 0.130 & 0.052 \\
+\midrule
+FRCNNv2 & Clean & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & 0.999 & 0.999 \\
+ & Paint & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & 0.999 & 0.999 \\
+ & Spray & $>0.999$ & $>0.999$ & $>0.999$ & 0.999 & $>0.999$ & $>0.999$ & 0.999 & 0.999 & 0.999 & 0.999 \\
+\midrule
+FCOS & Clean & 0.916 & 0.913 & 0.857 & 0.856 & 0.854 & 0.905 & 0.778 & 0.826 & 0.703 & 0.710 \\
+ & Paint & 0.922 & 0.906 & 0.869 & 0.874 & 0.832 & 0.830 & 0.790 & 0.793 & 0.709 & 0.708 \\
+ & Spray & 0.909 & 0.919 & 0.864 & 0.860 & 0.843 & 0.850 & 0.748 & 0.756 & 0.648 & 0.743 \\
+\midrule
+RetNetv2 & Clean & 0.999 & 0.999 & 0.977 & 0.993 & 0.976 & 0.987 & 0.983 & 0.993 & 0.960 & 0.976 \\
+ & Paint & 0.999 & 0.999 & 0.985 & 0.986 & 0.973 & 0.972 & 0.985 & 0.980 & 0.962 & 0.952 \\
+ & Spray & 0.999 & 0.999 & 0.978 & 0.989 & 0.972 & 0.972 & 0.970 & 0.978 & 0.955 & 0.919 \\
+\midrule
+RT-DETR & Clean & 0.957 & 0.953 & 0.947 & 0.938 & 0.922 & 0.920 & 0.909 & 0.899 & 0.897 & 0.888 \\
+ & Paint & 0.957 & 0.956 & 0.942 & 0.944 & 0.917 & 0.921 & 0.907 & 0.903 & 0.887 & 0.871 \\
+ & Spray & 0.957 & 0.958 & 0.946 & 0.941 & 0.922 & 0.915 & 0.903 & 0.902 & 0.882 & 0.887 \\
+\bottomrule
+\end{tabular*}
+\end{table}

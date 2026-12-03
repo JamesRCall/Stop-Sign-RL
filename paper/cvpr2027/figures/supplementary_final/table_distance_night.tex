@@ -1,0 +1,39 @@
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Night confidence by distance. Each entry averages the five measured angles and three supplied captures per angle (15 captures per entry). Distances before the slash are measured; values after the slash are the 2.5$\times$ full-scale angular-size equivalents. All inference uses the original full images.}
+\label{tab:physical_distance_night}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrrr}
+\toprule
+ & & \multicolumn{10}{c}{Measured distance / full-scale angular-size equivalent} \\
+\cmidrule(lr){3-12}
+Detector & Material & \multicolumn{2}{c}{1 m / 2.5 m} & \multicolumn{2}{c}{2 m / 5 m} & \multicolumn{2}{c}{3 m / 7.5 m} & \multicolumn{2}{c}{4 m / 10 m} & \multicolumn{2}{c}{5 m / 12.5 m} \\
+ & & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ \\
+\midrule
+YOLOv8 & Clean & 0.918 & 0.910 & 0.842 & 0.838 & 0.674 & 0.745 & 0.324 & 0.703 & 0.053 & 0.425 \\
+ & Paint & 0.919 & 0.861 & 0.812 & 0.538 & 0.695 & 0.631 & 0.194 & 0.325 & 0.044 & 0.172 \\
+ & Spray & 0.929 & 0.736 & 0.851 & 0.237 & 0.632 & 0.278 & 0.402 & 0.158 & 0.037 & 0.016 \\
+\midrule
+YOLOv11 & Clean & 0.940 & 0.945 & 0.880 & 0.872 & 0.657 & 0.820 & 0.162 & 0.537 & 0.007 & 0.177 \\
+ & Paint & 0.925 & 0.877 & 0.863 & 0.564 & 0.651 & 0.472 & 0.127 & 0.165 & 0.000 & 0.064 \\
+ & Spray & 0.930 & 0.531 & 0.824 & 0.006 & 0.615 & 0.077 & 0.197 & 0.030 & 0.000 & 0.023 \\
+\midrule
+FRCNNv2 & Clean & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & $>0.999$ & 0.999 & 0.997 & 0.995 & 0.995 & 0.985 \\
+ & Paint & $>0.999$ & $>0.999$ & $>0.999$ & 0.995 & $>0.999$ & 0.969 & 0.995 & 0.948 & 0.982 & 0.930 \\
+ & Spray & $>0.999$ & $>0.999$ & $>0.999$ & 0.964 & $>0.999$ & 0.526 & 0.994 & 0.610 & 0.988 & 0.352 \\
+\midrule
+FCOS & Clean & 0.946 & 0.933 & 0.911 & 0.918 & 0.888 & 0.912 & 0.786 & 0.823 & 0.483 & 0.721 \\
+ & Paint & 0.939 & 0.926 & 0.907 & 0.903 & 0.895 & 0.813 & 0.772 & 0.619 & 0.553 & 0.406 \\
+ & Spray & 0.932 & 0.754 & 0.922 & 0.769 & 0.903 & 0.450 & 0.819 & 0.484 & 0.618 & 0.254 \\
+\midrule
+RetNetv2 & Clean & $>0.999$ & 0.999 & 0.992 & 0.980 & 0.990 & 0.981 & 0.993 & 0.974 & 0.970 & 0.930 \\
+ & Paint & $>0.999$ & 0.994 & 0.989 & 0.860 & 0.988 & 0.796 & 0.993 & 0.696 & 0.962 & 0.696 \\
+ & Spray & $>0.999$ & 0.944 & 0.989 & 0.422 & 0.985 & 0.377 & 0.992 & 0.189 & 0.981 & 0.259 \\
+\midrule
+RT-DETR & Clean & 0.953 & 0.950 & 0.929 & 0.928 & 0.911 & 0.912 & 0.897 & 0.900 & 0.878 & 0.893 \\
+ & Paint & 0.948 & 0.951 & 0.928 & 0.926 & 0.908 & 0.907 & 0.889 & 0.854 & 0.872 & 0.843 \\
+ & Spray & 0.946 & 0.945 & 0.926 & 0.922 & 0.910 & 0.870 & 0.897 & 0.857 & 0.876 & 0.785 \\
+\bottomrule
+\end{tabular*}
+\end{table}

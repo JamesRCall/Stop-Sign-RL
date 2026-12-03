@@ -1,0 +1,21 @@
+\begin{table*}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Night still-image results over measured distances of 1--5\,m (2.5--12.5\,m full-scale angular-size equivalents) and five viewing angles. Each mean uses all 75 supplied captures per material and UV state. Clean reports $\Delta=c_{\mathrm{off}}-c_{\mathrm{on}}$; Paint and Spray report $\widetilde{\Delta}=\Delta_{\mathrm{patch}}-\Delta_{\mathrm{clean}}$.}
+\label{tab:physical_final_night}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Clean} & \multicolumn{3}{c}{Paint} & \multicolumn{3}{c}{Spray} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Detector & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $\Delta$ & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $\widetilde{\Delta}$ & $c_{\mathrm{off}}$ & $c_{\mathrm{on}}$ & $\widetilde{\Delta}$ \\
+\midrule
+YOLOv8 & 0.562 & 0.724 & -0.162 & 0.533 & 0.506 & 0.190 & 0.570 & 0.285 & 0.448 \\
+YOLOv11 & 0.529 & 0.670 & -0.141 & 0.513 & 0.428 & 0.226 & 0.513 & 0.133 & 0.521 \\
+FRCNNv2 & 0.998 & 0.996 & 0.003 & 0.995 & 0.968 & 0.024 & 0.996 & 0.690 & 0.303 \\
+FCOS & 0.803 & 0.862 & -0.059 & 0.813 & 0.733 & 0.139 & 0.839 & 0.542 & 0.355 \\
+RetNetv2 & 0.989 & 0.973 & 0.016 & 0.986 & 0.808 & 0.162 & 0.989 & 0.438 & 0.535 \\
+RT-DETR & 0.914 & 0.916 & -0.002 & 0.909 & 0.896 & 0.015 & 0.911 & 0.876 & 0.038 \\
+\bottomrule
+\end{tabular*}
+\end{table*}

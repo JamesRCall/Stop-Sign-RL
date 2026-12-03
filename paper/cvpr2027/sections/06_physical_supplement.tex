@@ -1,0 +1,37 @@
+
+\section{Finalized Physical Still-Image Results}
+\label{app:physical_final}
+
+The finalized physical evaluation comprises 900 supplied photographs, each evaluated using six detectors, yielding 5,400 detector predictions. The dataset covers three material conditions (Clean, Paint, and Spray), two UV states (off and on), daytime and nighttime illumination, five measured distances (1--5\,m), and five viewing angles ($-20^\circ$ to $+20^\circ$). Each original material--UV--lighting--pose condition contains three supplied captures. All detector evaluations use the original full-frame images rather than the presentation crops shown in the main paper.
+
+\noindent\textbf{Distance scaling.}
+Physical experiments use a $12''\times12''$ stop-sign replica, whose linear dimensions are 2.5 times smaller than those of the $30''\times30''$ official-size reference sign. To approximate equivalent angular size, we scale measured distances according to $d_{\mathrm{equiv}}=2.5d_{\mathrm{meas}}$. Thus, measurements at 1, 2, 3, 4, and 5\,m correspond to full-scale angular-size equivalents of 2.5, 5, 7.5, 10, and 12.5\,m, respectively. Figures report measured distances, while distance tables include both values. This scaling establishes geometric equivalence only; differences in illumination, camera exposure, and motion blur are not accounted for.
+
+\noindent\textbf{Confidence reporting.}
+All reported scores represent stop-sign detection confidence on $[0,1]$, not classification accuracy or attack success rates. To avoid implying exact confidence of 1.0, matrix entries that would round to 1.00 are displayed as $>0.99$ when their underlying values are below 1. Similarly, physical confidence tables use $>0.999$ for values below 1 that would otherwise round to 1.000. Full numerical precision is retained in the measurement exports. For example, Faster R-CNN exhibits near-saturated daytime confidence, while its nighttime Spray/UV-on mean is 0.690128.
+
+\noindent\textbf{Aggregation.}
+For each condition, detector confidence is first averaged across the three supplied captures at each valid pose. Condition-level means then weight all evaluated poses equally. This procedure describes the observed captures without treating repeated files as statistically independent physical replications.
+
+\noindent\textbf{Detailed physical results.}
+Table~\ref{tab:physical_final_day} provides the daytime counterpart to the nighttime results reported in the main paper. Tables~\ref{tab:physical_distance_day} and~\ref{tab:physical_distance_night} resolve confidence by measured distance and report corresponding full-scale angular-size equivalents.
+
+Figure~\ref{fig:physical_pose_matrix} presents the complete distance--angle confidence grid for nighttime Spray under UV activation. This condition exhibits the strongest aggregate suppression among the evaluated material and illumination combinations. The main-paper overview provides complementary comparisons across all materials and both lighting conditions.
+
+\input{figures/supplementary_final/table_day}
+\input{figures/supplementary_final/table_distance_day}
+\input{figures/supplementary_final/table_distance_night}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/supplementary_final/03_night_spray_pose_matrix.pdf}
+\caption{Nighttime Spray detection confidence under UV activation across measured distances and viewing angles. Each cell averages three supplied captures at the corresponding pose. All detectors use a common confidence scale of $[0,1]$, with darker blue indicating lower confidence. Measured distances of 1--5\,m correspond to full-scale angular-size equivalents of 2.5--12.5\,m.}
+\label{fig:physical_pose_matrix}
+\end{figure}
+
+\noindent\textbf{Low-confidence detection analysis.}
+Table~\ref{tab:physical_low_confidence} reports the number and proportion of captures with stop-sign detection confidence at or below 0.20. These descriptive rates include detection failures in clean conditions and must not be interpreted as conditional attack success rates.
+
+For each image, the score is defined as the maximum reported stop-sign confidence across all detections. Images without a reported stop-sign detection are assigned a confidence of zero. Because ground-truth sign bounding boxes are unavailable, predictions for other classes are not interpreted as localized traffic-sign misclassification.
+
+\input{figures/supplementary_final/table_low_confidence}

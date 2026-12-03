@@ -1,0 +1,80 @@
+
+% CVPR 2027 review submission.
+% Official CVPR author kit.
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE
+% \usepackage{cvpr}              % Camera-ready version
+\usepackage[review]{cvpr}       % Review version
+% \usepackage[pagenumbers]{cvpr} % arXiv version
+
+% Additional packages and settings
+\input{preamble}
+
+% Hyperref configuration recommended by CVPR
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\usepackage{fixltx2e}
+\newcommand{\harsh}[1]{{\color{red}#1}}
+
+% Conference information
+\def\confName{CVPR}
+\def\confYear{2027}
+
+%%%%%%%%% TITLE
+\title{Learning Illumination-Conditional Physical Adversarial Patches for Traffic Sign Recognition via Constrained Reinforcement Learning}
+
+%%%%%%%%% AUTHORS
+% Anonymous review submission
+\author{}
+
+\begin{document}
+
+\maketitle
+
+%%%%%%%%% ABSTRACT
+\begin{abstract}
+ Adversarial attacks on traffic sign recognition (TSR) have been widely studied. However, many approaches rely on visible printed perturbations, require white-box gradient access, or cannot be physically realized. Learning-based methods for black-box optimization of physically realizable adversarial patches targeting vulnerable regions on stop signs remain limited. We introduce Dual-Illumination Reinforcement Patch (DIRP), a black-box reinforcement learning framework that constructs UV-reactive adversarial patches to suppress stop sign detection under UV illumination while largely preserving daylight detector confidence. We formulate patch construction as a finite-horizon Markov decision process optimized using masked Proximal Policy Optimization (PPO) with spatial constraints and area regularization. Under geometric and photometric transformations, DIRP achieves up to 100\% attack success rate (ASR@0.2) in digital evaluations across six detectors. Physical experiments demonstrate cross-detector transfer of a single YOLOv8-optimized patch, reducing mean nighttime detection confidence by up to 0.551 across evaluated detectors while largely preserving daytime detection.
+\end{abstract}
+
+%%%%%%%%% INTRODUCTION
+\section{Introduction}
+\label{sec:intro}
+\input{sections/01_introduction}
+
+%%%%%%%%% RELATED WORK
+\section{Related Work}
+\label{sec:related_work}
+\input{sections/02_related_work}
+
+%%%%%%%%% METHOD
+\section{Method}
+\label{sec:method}
+\input{sections/03_method}
+
+%%%%%%%%% EXPERIMENTS
+\section{Experiments}
+\label{sec:experiments}
+\input{sections/04_experiments}
+
+%%%%%%%%% CONCLUSION
+\section{Conclusion}
+\label{sec:conclusion}
+\input{sections/05_conclusion}
+
+%%%%%%%%% LLM USAGE DISCLOSURE
+\FloatBarrier
+\input{llm_usage}
+
+%%%%%%%%% REFERENCES
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+% Supplementary material is submitted separately.
+% Do not include supplementary pages in the main submission.
+
+\end{document}

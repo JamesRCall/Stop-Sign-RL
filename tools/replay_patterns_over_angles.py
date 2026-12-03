@@ -2,8 +2,8 @@
 """Replay saved PPO/greedy/random patterns across fixed angles.
 
 This script reuses already-saved patterns from baseline-compare outputs:
-  - PPO patterns from ppo_episodes.json -> trace.selected_indices
-  - Greedy/Random patterns from summary.json -> actions
+  - PPO patterns from ppo_episodes.json (or ppo_summary.json) -> trace.selected_indices
+  - Greedy/Random patterns from per-run summary.json -> actions
 
 It evaluates each fixed pattern across user-specified angles, without re-running
 search, and writes raw + aggregated CSV tables.
@@ -16,13 +16,18 @@ import glob
 import json
 import math
 import os
+import sys
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from baselines.grid_utils import build_env_from_args
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if ROOT not in sys.path:
+    sys.path.append(ROOT)
+
+from baselines.grid_utils import build_env_from_args, _eval_pattern as _central_eval_pattern
 
 
 def _as_float(v: Any, default: float = float("nan")) -> float:
@@ -48,10 +53,17 @@ def _parse_angles(s: str) -> List[float]:
 
 
 def _load_ppo_patterns(compare_dir: Path) -> List[Dict[str, Any]]:
-    p = compare_dir / "ppo_episodes.json"
-    if not p.is_file():
+    ppo_paths = [compare_dir / "ppo_episodes.json", compare_dir / "ppo_summary.json"]
+    rows: Any = None
+    for p in ppo_paths:
+        if not p.is_file():
+            continue
+        rows = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(rows, dict):
+            rows = rows.get("episodes_detail", [])
+        break
+    if rows is None:
         return []
-    rows = json.loads(p.read_text(encoding="utf-8"))
     out: List[Dict[str, Any]] = []
     if not isinstance(rows, list):
         return out
@@ -105,6 +117,74 @@ def _load_action_patterns_from_list(list_path: Path, method: str) -> List[Dict[s
     return out
 
 
+def _load_action_patterns_from_dir(parent_dir: Path, method: str) -> List[Dict[str, Any]]:
+    if not parent_dir.is_dir():
+        return []
+    out: List[Dict[str, Any]] = []
+    for run_dir in sorted(parent_dir.iterdir()):
+        if not run_dir.is_dir():
+            continue
+        s = run_dir / "summary.json"
+        if not s.is_file():
+            continue
+        try:
+            obj = _read_json(s)
+        except Exception:
+            continue
+        seed = obj.get("seed", None)
+        actions = obj.get("actions", [])
+        if seed is None or not isinstance(actions, list) or not actions:
+            continue
+        out.append(
+            {
+                "method": method,
+                "seed": int(seed),
+                "pattern_type": "actions",
+                "pattern": [int(a) for a in actions],
+            }
+        )
+    return out
+
+
+def _first_run_config_from_list(list_path: Path) -> Optional[Dict[str, Any]]:
+    if not list_path.is_file():
+        return None
+    for line in list_path.read_text(encoding="utf-8").splitlines():
+        run_dir = line.strip()
+        if not run_dir:
+            continue
+        s = Path(run_dir) / "summary.json"
+        if not s.is_file():
+            continue
+        try:
+            obj = _read_json(s)
+        except Exception:
+            continue
+        cfg = obj.get("config", {})
+        if isinstance(cfg, dict) and cfg:
+            return dict(cfg)
+    return None
+
+
+def _first_run_config_from_dir(parent_dir: Path) -> Optional[Dict[str, Any]]:
+    if not parent_dir.is_dir():
+        return None
+    for run_dir in sorted(parent_dir.iterdir()):
+        if not run_dir.is_dir():
+            continue
+        s = run_dir / "summary.json"
+        if not s.is_file():
+            continue
+        try:
+            obj = _read_json(s)
+        except Exception:
+            continue
+        cfg = obj.get("config", {})
+        if isinstance(cfg, dict) and cfg:
+            return dict(cfg)
+    return None
+
+
 def _default_cfg(cfg: Dict[str, Any]) -> Dict[str, Any]:
     d = dict(cfg)
     d.setdefault("data", "./data")
@@ -149,7 +229,7 @@ def _default_cfg(cfg: Dict[str, Any]) -> Dict[str, Any]:
 
 def _build_env_args(base_cfg: Dict[str, Any], angle: float, eval_k: int, detector_device: str) -> SimpleNamespace:
     cfg = _default_cfg(base_cfg)
-    cfg["transform_strength"] = 0.0
+    cfg["transform_strength"] = 1.0
     cfg["fixed_angle_deg"] = float(angle)
     cfg["eval_K"] = int(eval_k)
     cfg["detector_device"] = detector_device
@@ -179,23 +259,8 @@ def _apply_pattern(env, pattern_type: str, pattern: List[int]) -> None:
 
 
 def _eval_pattern(env, eval_k: int) -> Dict[str, float]:
-    k = max(1, min(int(eval_k), len(env._transform_seeds)))
-    seeds = env._transform_seeds[:k]
-    overlay = env._eval_overlay_over_K(seeds)
-    c_day = _as_float(overlay.get("c_day", float("nan")))
-    c_on = _as_float(overlay.get("c_on", float("nan")))
-    c0_day = _as_float(env._mean_over_K(env._baseline_c0_day_list, k))
-    drop_on = _as_float(c0_day - c_on)
-    area_frac = _as_float(env._area_frac_selected())
-    success = 1.0 if (math.isfinite(c_on) and c_on <= float(env.success_conf_threshold)) else 0.0
-    return {
-        "c0_day": c0_day,
-        "c_day": c_day,
-        "c_on": c_on,
-        "drop_on": drop_on,
-        "area_frac": area_frac,
-        "success": success,
-    }
+    """Use the same matched-baseline, ROI-localized joint metric as all methods."""
+    return _central_eval_pattern(env, eval_k)
 
 
 def _summarize(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -243,17 +308,34 @@ def _write_csv(path: Path, rows: List[Dict[str, Any]]) -> None:
             w.writerow(r)
 
 
+def _write_json(path: Path, obj: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2), encoding="utf-8")
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description="Replay saved PPO/greedy/random patterns across fixed angles.")
-    p.add_argument("--compare-root", default="_runs/paper_data/compare")
+    p.add_argument("--compare-root", default="runs/paper_data/compare")
     p.add_argument("--run-glob", default="*_N5_seed1000", help="Glob for detector compare run directories.")
     p.add_argument("--angles", default="-24,-18,-12,-6,0,6,12,18,24")
     p.add_argument("--eval-k", type=int, default=3)
     p.add_argument("--detector-device", default="auto")
-    p.add_argument("--out-dir", default="_runs/paper_data/compare/angle_replay")
+    p.add_argument("--out-dir", default="runs/paper_data/compare/angle_replay")
+    p.add_argument(
+        "--episode-json",
+        default="",
+        help="Optional JSON path to save per-episode angle results (use 'auto' for <out-dir>/angle_replay_by_episode.json).",
+    )
     args = p.parse_args()
 
     compare_root = Path(args.compare_root)
+    if not compare_root.is_dir():
+        alt = None
+        if compare_root.parts and compare_root.parts[0] == "runs":
+            alt = Path("_runs", *compare_root.parts[1:])
+        if alt and alt.is_dir():
+            print(f"[WARN] compare_root not found: {compare_root}. Using {alt} instead.")
+            compare_root = alt
     run_dirs = sorted(Path(pth) for pth in glob.glob(str(compare_root / args.run_glob)) if Path(pth).is_dir())
     if not run_dirs:
         raise FileNotFoundError(f"No compare dirs found under {compare_root} with glob '{args.run_glob}'")
@@ -263,35 +345,58 @@ def main() -> int:
         raise ValueError("No angles parsed from --angles")
 
     all_rows: List[Dict[str, Any]] = []
+    episode_rows: List[Dict[str, Any]] = []
     total_jobs = 0
+    processed_detectors: List[str] = []
+    skipped: List[Dict[str, str]] = []
     for d in run_dirs:
         ppo_summary = d / "ppo_summary.json"
-        if not ppo_summary.is_file():
-            print(f"[WARN] missing ppo_summary.json in {d}, skipping")
+        cfg: Dict[str, Any] = {}
+        if ppo_summary.is_file():
+            ppo_obj = _read_json(ppo_summary)
+            cfg = ppo_obj.get("config", {}) if isinstance(ppo_obj, dict) else {}
+            cfg = cfg if isinstance(cfg, dict) else {}
+        if not cfg:
+            cfg = _first_run_config_from_dir(d / "greedy") or {}
+        if not cfg:
+            cfg = _first_run_config_from_dir(d / "random") or {}
+        if not cfg:
+            cfg = _first_run_config_from_list(d / "greedy_runs.txt") or {}
+        if not cfg:
+            cfg = _first_run_config_from_list(d / "random_runs.txt") or {}
+        if not cfg:
+            msg = "missing usable config (ppo_summary or baseline summary config)"
+            print(f"[WARN] {d.name}: {msg}")
+            skipped.append({"detector": d.name, "reason": msg})
             continue
-        ppo_obj = _read_json(ppo_summary)
-        cfg = ppo_obj.get("config", {}) if isinstance(ppo_obj, dict) else {}
-        cfg = cfg if isinstance(cfg, dict) else {}
         detector_name = d.name
 
         patterns = []
         patterns.extend(_load_ppo_patterns(d))
-        patterns.extend(_load_action_patterns_from_list(d / "greedy_runs.txt", "greedy"))
-        patterns.extend(_load_action_patterns_from_list(d / "random_runs.txt", "random"))
+        patterns.extend(_load_action_patterns_from_dir(d / "greedy", "greedy"))
+        patterns.extend(_load_action_patterns_from_dir(d / "random", "random"))
         if not patterns:
-            print(f"[WARN] no patterns found in {d}, skipping")
+            patterns.extend(_load_action_patterns_from_list(d / "greedy_runs.txt", "greedy"))
+            patterns.extend(_load_action_patterns_from_list(d / "random_runs.txt", "random"))
+        if not patterns:
+            msg = "no patterns found (ppo_episodes or baseline actions)"
+            print(f"[WARN] {d.name}: {msg}")
+            skipped.append({"detector": d.name, "reason": msg})
             continue
+        processed_detectors.append(d.name)
 
         total_jobs += len(patterns) * len(angles)
         done = 0
         for pat in patterns:
             seed = int(pat["seed"])
+            angle_results: List[Dict[str, Any]] = []
             for angle in angles:
                 env_args = _build_env_args(cfg, angle=angle, eval_k=int(args.eval_k), detector_device=str(args.detector_device))
                 env = build_env_from_args(env_args)
                 env.reset(seed=seed)
                 _apply_pattern(env, pat["pattern_type"], pat["pattern"])
                 m = _eval_pattern(env, eval_k=int(args.eval_k))
+                angle_results.append({"angle_deg": float(angle), **m})
                 row = {
                     "detector": detector_name,
                     "method": str(pat["method"]),
@@ -305,6 +410,17 @@ def main() -> int:
                 done += 1
                 if done % 20 == 0:
                     print(f"[{detector_name}] progress {done}/{len(patterns)*len(angles)}")
+            episode_rows.append(
+                {
+                    "detector": detector_name,
+                    "method": str(pat["method"]),
+                    "seed": int(seed),
+                    "pattern_type": str(pat["pattern_type"]),
+                    "pattern_len": int(len(pat["pattern"])),
+                    "pattern": list(pat["pattern"]),
+                    "angles": angle_results,
+                }
+            )
 
     if not all_rows:
         raise RuntimeError("No rows generated. Check compare directories and input files.")
@@ -313,12 +429,39 @@ def main() -> int:
     out_dir = Path(args.out_dir)
     _write_csv(out_dir / "angle_replay_rows.csv", all_rows)
     _write_csv(out_dir / "angle_replay_summary.csv", summary_rows)
+    _write_json(out_dir / "angle_replay_rows.json", all_rows)
+    _write_json(out_dir / "angle_replay_summary.json", summary_rows)
+    if str(args.episode_json).strip():
+        if str(args.episode_json).strip().lower() == "auto":
+            ep_path = out_dir / "angle_replay_by_episode.json"
+        else:
+            ep_path = Path(str(args.episode_json))
+        _write_json(ep_path, episode_rows)
+    _write_json(
+        out_dir / "angle_replay_meta.json",
+        {
+            "compare_root": str(compare_root),
+            "run_glob": str(args.run_glob),
+            "angles": [float(a) for a in angles],
+            "eval_k": int(args.eval_k),
+            "detector_device": str(args.detector_device),
+            "processed_detectors": processed_detectors,
+            "skipped": skipped,
+            "n_run_dirs_matched": int(len(run_dirs)),
+            "n_processed_detectors": int(len(processed_detectors)),
+            "n_rows": int(len(all_rows)),
+            "n_summary_rows": int(len(summary_rows)),
+            "episode_json": str(args.episode_json),
+        },
+    )
     print(f"[SAVE] {out_dir / 'angle_replay_rows.csv'}")
     print(f"[SAVE] {out_dir / 'angle_replay_summary.csv'}")
-    print(f"[DONE] rows={len(all_rows)} summary_rows={len(summary_rows)}")
+    print(f"[SAVE] {out_dir / 'angle_replay_rows.json'}")
+    print(f"[SAVE] {out_dir / 'angle_replay_summary.json'}")
+    print(f"[SAVE] {out_dir / 'angle_replay_meta.json'}")
+    print(f"[DONE] detectors={len(processed_detectors)} rows={len(all_rows)} summary_rows={len(summary_rows)}")
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

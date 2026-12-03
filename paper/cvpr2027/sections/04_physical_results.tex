@@ -1,0 +1,40 @@
+
+\subsection{Physical Real-World Experiments}
+
+We reproduce the YOLOv8-optimized layout using UV-reactive fluorescent paint~\cite{dirp_paint_sources} and spray~\cite{dirp_spray_source} on a $12''\times12''$ stop sign replica~\cite{dirp_sign_source}, evaluating the resulting patches across all six detectors without reoptimization. The replica is 2.5 times smaller than a standard $30''\times30''$ sign, giving a full-scale angular-size equivalent of $d_{\mathrm{equiv}}=2.5d_{\mathrm{meas}}$. We evaluate five measured distances (1--5\,m), corresponding to angular-size equivalents of 2.5--12.5\,m, and five viewing angles ($-20^\circ$, $-10^\circ$, $0^\circ$, $10^\circ$, and $20^\circ$). Experiments cover daytime and nighttime conditions with UV illumination on and off. Our physical evaluation consists of 900 images covering all combinations of material, illumination, distance, and viewing angle. Each image is evaluated by all six detectors, with three captures per condition. Detector confidence is measured on the original full images, while Fig.~\ref{fig:physical_image_examples} shows representative crops. Additional results and per-condition measurements are provided in the supplement.
+
+\input{figures/physical_core/table_night}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/physical_core/01_physical_examples.pdf}
+\caption{Physical attack examples at 1\,m (2.5\,m full-scale angular-size equivalent) under nighttime illumination and a frontal ($0^\circ$) viewing angle. Columns show Clean, Paint, and Spray; rows show UV-off and UV-on conditions. Images are sign-centered crops of equal size without exposure or color adjustments. Detector evaluation uses the original full images.}
+\label{fig:physical_image_examples}
+\end{figure}
+
+\noindent\textbf{Daylight preservation.}
+Figure~\ref{fig:physical_detector_summary} compares detection confidence across illumination and material conditions. Under UV-off daylight, both Paint and Spray maintain confidence near the clean-sign baseline, supporting daylight detection preservation (\textbf{R2}). Across all six detectors, mean daylight confidence differs from the clean sign by at most 0.4\% for Paint and 2.8\% for Spray, demonstrating minimal impact on daytime detection. These findings are consistent with the digital daylight-preservation objective, indicating that the physical materials introduce relatively small changes in detector confidence under normal illumination. This is particularly important for illumination-conditioned attacks, which aim to preserve normal detection behavior until the adversarial pattern is activated. Although the applied markings remain visible in close-up photographs, their limited effect on daytime detector confidence demonstrates that visual appearance and detector response do not change together.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/physical_core/02_detector_summary.pdf}
+\caption{Mean stop sign confidence across six detectors under daytime and nighttime conditions. Each entry averages 75 captures over 25 poses, except daytime Clean/UV-on (60 captures over 20 poses after excluding mislabeled Paint images). Darker blue indicates lower confidence; both panels share the same scale.}
+\label{fig:physical_detector_summary}
+\end{figure}
+
+\noindent\textbf{Nighttime suppression and transfer.}
+Under nighttime UV activation, Spray produces substantial confidence suppression across several detector architectures (\textbf{R1}, \textbf{R3}). Mean confidence decreases from 0.570 to 0.285 for YOLOv8, 0.513 to 0.133 for YOLOv11, and 0.989 to 0.438 for RetinaNetv2. RT-DETR shows a smaller reduction, from 0.911 to 0.876 (Table~\ref{tab:physical_final_night}). These results demonstrate physical cross-detector transfer of the YOLOv8-optimized layout without further optimization. Notably, the patch remains effective against YOLOv11 and RetinaNetv2 despite differences in detector architecture, while RT-DETR exhibits greater resistance. The variation in suppression also suggests that physical transfer depends on the detector's response to the activated pattern rather than simply the presence of fluorescent material.
+
+
+\noindent\textbf{Distance and viewpoint robustness.}
+To account for changes caused by UV illumination alone, we compute the confidence reduction $\Delta=c_{\mathrm{off}}-c_{\mathrm{on}}$ and subtract the corresponding clean-sign reduction at each matched pose:
+$\widetilde{\Delta}=\Delta_{\mathrm{patch}}-\Delta_{\mathrm{clean}}$.
+Figure~\ref{fig:physical_distance_effect} shows the resulting suppression across measured distances and viewing angles. Under nighttime UV illumination, Spray achieves positive mean adjusted reductions across all six detectors, ranging from 0.038 for RT-DETR to 0.535 for RetinaNetv2. Daytime effects are considerably smaller, while nighttime suppression varies with distance and viewing angle, demonstrating detector-dependent robustness under different physical conditions (\textbf{R4}). Additional distance--angle results are provided in the Supplementary Material. Full-scale distance equivalents account for angular size rather than differences in UV illumination or camera response.
+
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/physical_core/04_uv_effect_by_distance.pdf}
+\caption{Clean-adjusted UV confidence reduction for Paint and Spray across measured distances. Positive values indicate greater UV-induced suppression than the clean sign at matched poses. Curves average five matched-control angles; dashed lines indicate daytime and solid lines nighttime conditions. The full-scale angular-size equivalent is 2.5 times the measured distance.}
+\label{fig:physical_distance_effect}
+\end{figure}

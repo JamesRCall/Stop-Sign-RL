@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
 import time
 from dataclasses import dataclass, asdict
@@ -50,7 +51,7 @@ class DetectorSpec:
 
 
 DEFAULT_SIX = [
-    DetectorSpec("yolo8", "yolo", yolo_weights="weights/yolo8n.pt"),
+    DetectorSpec("yolo8", "yolo", yolo_weights="weights/yolov8n.pt"),
     DetectorSpec("yolo11", "yolo", yolo_weights="weights/yolo11n.pt"),
     DetectorSpec("fasterrcnn_v2", "torchvision", detector_model="fasterrcnn_resnet50_fpn_v2"),
     DetectorSpec("fcos", "torchvision", detector_model="fcos_resnet50_fpn"),
@@ -186,6 +187,196 @@ def _std(vals: Iterable[float]) -> float:
     return (sum((v - mu) ** 2 for v in vals) / len(vals)) ** 0.5
 
 
+def _parse_float_list_csv(text: str) -> list[float]:
+    vals: list[float] = []
+    for tok in str(text).split(","):
+        tok = tok.strip()
+        if not tok:
+            continue
+        vals.append(float(tok))
+    return vals
+
+
+def _parse_distance_range(text: str) -> tuple[float, float]:
+    vals = _parse_float_list_csv(text)
+    if len(vals) != 2:
+        raise ValueError("--distance-range-m must be exactly two comma-separated numbers, e.g. 20,0")
+    return float(vals[0]), float(vals[1])
+
+
+def _assign_distance_bin(distance_m: float | None, edges: list[float]) -> str | None:
+    if distance_m is None:
+        return None
+    if not edges or len(edges) < 2:
+        return None
+    x = float(distance_m)
+    lo0 = float(min(edges))
+    hi0 = float(max(edges))
+    x = max(lo0, min(hi0, x))
+    for i in range(len(edges) - 1):
+        lo = float(edges[i])
+        hi = float(edges[i + 1])
+        if i < len(edges) - 2:
+            if lo <= x < hi:
+                return f"{int(lo)}-{int(hi)}m"
+        else:
+            if lo <= x <= hi:
+                return f"{int(lo)}-{int(hi)}m"
+    return None
+
+
+def _parse_media_name_meta(source_path: str) -> dict[str, Any]:
+    stem = Path(str(source_path)).stem.lower()
+    toks = [t for t in re.split(r"[^a-z0-9]+", stem) if t]
+
+    def has_any(opts: set[str]) -> bool:
+        return any(t in opts for t in toks)
+
+    video_type = "unknown"
+    if has_any({"base", "baseline"}):
+        video_type = "base"
+    elif has_any({"spray"}):
+        video_type = "spray"
+    elif has_any({"paint"}):
+        video_type = "paint"
+
+    daynight = "unknown"
+    if has_any({"day"}):
+        daynight = "day"
+    elif has_any({"night"}):
+        daynight = "night"
+
+    uvnorm = "unknown"
+    if has_any({"uv"}):
+        uvnorm = "uv"
+    elif has_any({"norm", "normal"}):
+        uvnorm = "norm"
+    elif has_any({"baseline", "base"}):
+        uvnorm = "norm"
+
+    # Distance parsing:
+    #  - "05m_*", "5m_*", "..._10m_..."
+    #  - "5-20m_*" -> uses first number as the labeled capture distance.
+    distance_m = None
+    m_range = re.search(r"(\d+)\s*-\s*(\d+)\s*m", stem)
+    if m_range:
+        try:
+            distance_m = float(m_range.group(1))
+        except Exception:
+            distance_m = None
+    if distance_m is None:
+        m_single = re.search(r"(\d+)\s*m\b", stem)
+        if m_single:
+            try:
+                distance_m = float(m_single.group(1))
+            except Exception:
+                distance_m = None
+
+    trial = None
+    numeric_toks = [t for t in toks if t.isdigit()]
+    if numeric_toks:
+        try:
+            trial = int(numeric_toks[-1])
+        except Exception:
+            trial = None
+
+    parse_ok = (
+        video_type != "unknown"
+        and daynight != "unknown"
+        and uvnorm != "unknown"
+        and trial is not None
+    )
+    condition_key = f"{video_type}_{daynight}_{uvnorm}"
+    trial_key = f"{condition_key}_t{trial}" if trial is not None else f"{condition_key}_t?"
+    return {
+        "video_type": video_type,
+        "daynight": daynight,
+        "uvnorm": uvnorm,
+        "distance_m": distance_m,
+        "trial": trial,
+        "condition_key": condition_key,
+        "trial_key": trial_key,
+        "parse_ok": bool(parse_ok),
+    }
+
+
+def _aggregate_condition_summaries(
+    by_video: dict[str, Any],
+    detector_names: list[str],
+    bin_labels: list[str],
+) -> dict[str, Any]:
+    """Aggregate per-video summaries into mean/std over numbered trials."""
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for _video_id, v in by_video.items():
+        cond = str(v.get("condition_key", "unknown_unknown_unknown"))
+        grouped.setdefault(cond, []).append(v)
+
+    out: dict[str, Any] = {}
+    for cond, vids in grouped.items():
+        cond_payload: dict[str, Any] = {
+            "n_trials": len(vids),
+            "videos": [str(v.get("video_id", "")) for v in vids],
+            "detectors": {},
+        }
+        for det_name in detector_names:
+            ov_rows = []
+            bin_rows: dict[str, list[dict[str, Any]]] = {b: [] for b in bin_labels}
+            for v in vids:
+                d = (v.get("detectors", {}) or {}).get(det_name)
+                if not isinstance(d, dict):
+                    continue
+                if isinstance(d.get("overall"), dict):
+                    ov_rows.append(d["overall"])
+                bins_obj = d.get("bins", {}) or {}
+                for b in bin_labels:
+                    if isinstance(bins_obj.get(b), dict):
+                        bin_rows[b].append(bins_obj[b])
+
+            def _ms(rows: list[dict[str, Any]], key: str) -> tuple[float, float]:
+                vals = [_safe_float(r.get(key)) for r in rows if r is not None]
+                return _mean(vals), _std(vals)
+
+            if not ov_rows and not any(bin_rows.values()):
+                continue
+
+            det_payload: dict[str, Any] = {}
+            if ov_rows:
+                mu_conf, sd_conf = _ms(ov_rows, "mean_target_conf")
+                mu_det, sd_det = _ms(ov_rows, "target_detect_rate")
+                mu_mis, sd_mis = _ms(ov_rows, "top_misclass_rate")
+                det_payload["overall_mean_over_trials"] = {
+                    "mean_target_conf": mu_conf,
+                    "std_target_conf": sd_conf,
+                    "target_detect_rate": mu_det,
+                    "std_detect_rate": sd_det,
+                    "top_misclass_rate": mu_mis,
+                    "std_top_misclass_rate": sd_mis,
+                    "n_trials": len(ov_rows),
+                }
+
+            bins_payload: dict[str, Any] = {}
+            for b in bin_labels:
+                rows = bin_rows.get(b, [])
+                if not rows:
+                    continue
+                mu_conf, sd_conf = _ms(rows, "mean_target_conf")
+                mu_det, sd_det = _ms(rows, "target_detect_rate")
+                mu_mis, sd_mis = _ms(rows, "top_misclass_rate")
+                bins_payload[b] = {
+                    "mean_target_conf": mu_conf,
+                    "std_target_conf": sd_conf,
+                    "target_detect_rate": mu_det,
+                    "std_detect_rate": sd_det,
+                    "top_misclass_rate": mu_mis,
+                    "std_top_misclass_rate": sd_mis,
+                    "n_trials": len(rows),
+                }
+            det_payload["distance_bins_mean_over_trials"] = bins_payload
+            cond_payload["detectors"][det_name] = det_payload
+        out[cond] = cond_payload
+    return out
+
+
 def _draw_boxes(img: Image.Image, boxes, confs, clss, det, out_path: Path, topk: int = 20) -> None:
     draw = ImageDraw.Draw(img)
     rows = list(zip(boxes or [], confs or [], clss or []))
@@ -275,6 +466,16 @@ def main() -> int:
                     help="Start time (seconds) for video sampling.")
     ap.add_argument("--video-end-sec", type=float, default=0.0,
                     help="End time (seconds) for video sampling (<=0 means full video).")
+    ap.add_argument("--distance-range-m", default="20,0",
+                    help="Video distance mapping range as start,end in meters (default: 20,0).")
+    ap.add_argument("--distance-bins-m", default="0,5,10,15,20",
+                    help="Distance bin edges in meters for grouped JSON (default: 0,5,10,15,20).")
+    ap.add_argument("--speed-mph", type=float, default=0.0,
+                    help="If >0, estimate traveled distance per sampled video frame using this speed.")
+    ap.add_argument("--distance-fps", type=float, default=0.0,
+                    help="If >0, use this FPS for distance estimate (e.g., 30). Otherwise use video timestamps.")
+    ap.add_argument("--initial-distance-m", type=float, default=0.0,
+                    help="If >0, also report estimated remaining distance to sign: max(0, initial - traveled).")
     ap.add_argument("--device", default="auto", help="Detector device: cpu/cuda/auto")
     ap.add_argument("--conf", type=float, default=0.10, help="Detection confidence threshold")
     ap.add_argument("--iou", type=float, default=0.45, help="NMS/IoU threshold where applicable")
@@ -293,6 +494,15 @@ def main() -> int:
     ap.add_argument("--out-csv", default="_runs/paper_data/real_detector_compare/results.csv", help="Output CSV path")
     ap.add_argument("--skip-csv", action="store_true", help="Do not write CSV")
     args = ap.parse_args()
+
+    dist_start_m, dist_end_m = _parse_distance_range(args.distance_range_m)
+    dist_edges = sorted(set(_parse_float_list_csv(args.distance_bins_m)))
+    if len(dist_edges) < 2:
+        raise ValueError("--distance-bins-m must include at least two edges.")
+    bin_labels = [
+        f"{int(dist_edges[i])}-{int(dist_edges[i + 1])}m"
+        for i in range(len(dist_edges) - 1)
+    ]
 
     inp = Path(args.input)
     include_videos = bool(args.include_videos) or _is_video(inp)
@@ -321,12 +531,27 @@ def main() -> int:
     print(f"[COMPARE] media={len(media)} (images={n_images}, videos={n_videos}) detectors={len(specs)} device={args.device}")
     print("[COMPARE] detector set:", ", ".join(s.name for s in specs))
     print(f"[COMPARE] repeats={int(max(1, args.repeats))} warmup_runs={int(max(0, args.warmup_runs))}")
+    print(
+        "[VALIDITY] top_misclass is a legacy full-frame proxy only. Without an "
+        "annotated sign ROI and paired clean/active records, it is not a valid "
+        "misclassification or joint-ASR measurement."
+    )
     if include_videos:
         print(
             f"[COMPARE] video sampling: step={int(args.video_frame_step)} "
             f"max_frames={int(args.video_max_frames)} start_sec={float(args.video_start_sec):.2f} "
             f"end_sec={float(args.video_end_sec):.2f}"
         )
+        print(
+            f"[COMPARE] quartile distance mapping: start_m={dist_start_m:.2f} "
+            f"end_m={dist_end_m:.2f} bins={','.join(bin_labels)}"
+        )
+        if float(args.speed_mph) > 0.0:
+            fps_mode = f"{float(args.distance_fps):.2f} (override)" if float(args.distance_fps) > 0.0 else "video timestamps"
+            print(
+                f"[COMPARE] distance est: speed_mph={float(args.speed_mph):.3f} "
+                f"fps_mode={fps_mode} initial_distance_m={float(args.initial_distance_m):.3f}"
+            )
 
     detectors: dict[str, Any] = {}
     for spec in specs:
@@ -360,13 +585,33 @@ def main() -> int:
         overlay_suffix: str,
         frame_index: int | None = None,
         frame_time_sec: float | None = None,
+        distance_elapsed_sec: float | None = None,
+        distance_traveled_m: float | None = None,
+        distance_traveled_ft: float | None = None,
+        distance_to_sign_m: float | None = None,
+        distance_to_sign_ft: float | None = None,
+        video_progress_0_1: float | None = None,
+        distance_est_m_quarter: float | None = None,
+        distance_bin_m: str | None = None,
+        video_name_meta: dict[str, Any] | None = None,
     ) -> None:
+        if video_name_meta is None:
+            video_name_meta = {}
         image_record = {
             "image_path": image_path,
             "source_type": source_type,
             "source_path": source_path,
             "frame_index": frame_index,
             "frame_time_sec": frame_time_sec,
+            "distance_elapsed_sec": distance_elapsed_sec,
+            "distance_traveled_m": distance_traveled_m,
+            "distance_traveled_ft": distance_traveled_ft,
+            "distance_to_sign_m": distance_to_sign_m,
+            "distance_to_sign_ft": distance_to_sign_ft,
+            "video_progress_0_1": video_progress_0_1,
+            "distance_est_m_quarter": distance_est_m_quarter,
+            "distance_bin_m": distance_bin_m,
+            "video_name_meta": video_name_meta,
             "width": pil.width,
             "height": pil.height,
             "detectors": {},
@@ -481,6 +726,9 @@ def main() -> int:
                     print(f"[WARN] Failed to open {media_path}: {e}")
                 continue
             processed_image_files += 1
+            mmeta = _parse_media_name_meta(str(media_path))
+            named_dist_m = mmeta.get("distance_m", None)
+            named_bin = _assign_distance_bin(named_dist_m, dist_edges)
             _process_sample(
                 pil=pil,
                 image_path=str(media_path),
@@ -488,6 +736,11 @@ def main() -> int:
                 source_path=str(media_path),
                 overlay_stem=media_path.stem,
                 overlay_suffix=media_path.suffix,
+                distance_to_sign_m=named_dist_m,
+                distance_to_sign_ft=(None if named_dist_m is None else float(named_dist_m) * 3.280839895),
+                distance_est_m_quarter=named_dist_m,
+                distance_bin_m=named_bin,
+                video_name_meta=mmeta,
             )
             continue
 
@@ -495,14 +748,42 @@ def main() -> int:
             processed_video_files += 1
             print(f"[VIDEO] {media_path.name}")
             try:
-                for frame_idx, frame_ts, frame_pil in _iter_video_frames(
+                vmeta = _parse_media_name_meta(str(media_path))
+                frames = list(_iter_video_frames(
                     video_path=media_path,
                     frame_step=int(args.video_frame_step),
                     max_frames=int(args.video_max_frames),
                     start_sec=float(args.video_start_sec),
                     end_sec=float(args.video_end_sec),
-                ):
+                ))
+                n_frames = len(frames)
+                if n_frames == 0:
+                    print(f"[WARN] No sampled frames for video: {media_path}")
+                    continue
+                for order_idx, (frame_idx, frame_ts, frame_pil) in enumerate(frames):
                     sampled_video_frames += 1
+                    d_elapsed_sec = None
+                    d_traveled_m = None
+                    d_traveled_ft = None
+                    d_to_sign_m = None
+                    d_to_sign_ft = None
+                    progress_0_1 = 0.0 if n_frames <= 1 else float(order_idx) / float(n_frames - 1)
+                    d_est_quarter = float(dist_start_m + (dist_end_m - dist_start_m) * progress_0_1)
+                    d_bin_quarter = _assign_distance_bin(d_est_quarter, dist_edges)
+                    speed_mph = float(args.speed_mph)
+                    if speed_mph > 0.0:
+                        if float(args.distance_fps) > 0.0:
+                            d_fps = float(args.distance_fps)
+                            start_idx_d = int(round(float(args.video_start_sec) * d_fps))
+                            d_elapsed_sec = max(0.0, (float(frame_idx) - float(start_idx_d)) / d_fps)
+                        else:
+                            d_elapsed_sec = max(0.0, float(frame_ts) - float(args.video_start_sec))
+                        speed_mps = speed_mph * 0.44704
+                        d_traveled_m = d_elapsed_sec * speed_mps
+                        d_traveled_ft = d_traveled_m * 3.280839895
+                        if float(args.initial_distance_m) > 0.0:
+                            d_to_sign_m = max(0.0, float(args.initial_distance_m) - d_traveled_m)
+                            d_to_sign_ft = d_to_sign_m * 3.280839895
                     _process_sample(
                         pil=frame_pil,
                         image_path=f"{media_path}::frame_{int(frame_idx):06d}",
@@ -512,6 +793,15 @@ def main() -> int:
                         overlay_suffix=".png",
                         frame_index=int(frame_idx),
                         frame_time_sec=float(frame_ts),
+                        distance_elapsed_sec=d_elapsed_sec,
+                        distance_traveled_m=d_traveled_m,
+                        distance_traveled_ft=d_traveled_ft,
+                        distance_to_sign_m=d_to_sign_m,
+                        distance_to_sign_ft=d_to_sign_ft,
+                        video_progress_0_1=progress_0_1,
+                        distance_est_m_quarter=d_est_quarter,
+                        distance_bin_m=d_bin_quarter,
+                        video_name_meta=vmeta,
                     )
             except Exception as e:
                 print(f"[WARN] Failed to process video {media_path}: {e}")
@@ -525,6 +815,78 @@ def main() -> int:
         for name, row in rec["detectors"].items():
             detector_rows[name].append(row)
     summary = {name: _summarize_detector_rows(rows) for name, rows in detector_rows.items()}
+
+    # Distance-binned summaries over named captures (videos + images)
+    video_distance_grouped: dict[str, Any] = {
+        "distance_mapping": {
+            "method": "video_quartile_progress_linear + image_named_distance",
+            "range_start_m": float(dist_start_m),
+            "range_end_m": float(dist_end_m),
+            "bins_m": dist_edges,
+            "bin_labels": bin_labels,
+        },
+        "by_video": {},
+        "by_condition": {},
+    }
+    named_recs = [
+        r for r in per_image_results
+        if str(r.get("distance_bin_m") or "") != ""
+        and isinstance((r.get("video_name_meta") or {}), dict)
+    ]
+    if named_recs:
+        by_source: dict[str, list[dict[str, Any]]] = {}
+        for r in named_recs:
+            src = str(r.get("source_path", ""))
+            by_source.setdefault(src, []).append(r)
+
+        by_video: dict[str, Any] = {}
+        detector_names = [s.name for s in specs]
+        for src, rows_v in by_source.items():
+            rows_v = sorted(rows_v, key=lambda rr: int(rr.get("frame_index") or -1))
+            vm = rows_v[0].get("video_name_meta", {}) if rows_v else {}
+            vid = Path(src).stem
+            det_payload: dict[str, Any] = {}
+            for dname in detector_names:
+                d_all = [rv["detectors"][dname] for rv in rows_v if dname in rv.get("detectors", {})]
+                if not d_all:
+                    continue
+                bins_payload: dict[str, Any] = {}
+                for bl in bin_labels:
+                    d_bin = [
+                        rv["detectors"][dname]
+                        for rv in rows_v
+                        if dname in rv.get("detectors", {}) and str(rv.get("distance_bin_m") or "") == bl
+                    ]
+                    bsum = _summarize_detector_rows(d_bin)
+                    bsum["frames"] = len(d_bin)
+                    bins_payload[bl] = bsum
+                ov = _summarize_detector_rows(d_all)
+                ov["frames"] = len(d_all)
+                det_payload[dname] = {
+                    "overall": ov,
+                    "bins": bins_payload,
+                }
+            by_video[vid] = {
+                "video_id": vid,
+                "source_type": rows_v[0].get("source_type", "unknown") if rows_v else "unknown",
+                "source_path": src,
+                "video_type": vm.get("video_type", "unknown"),
+                "daynight": vm.get("daynight", "unknown"),
+                "uvnorm": vm.get("uvnorm", "unknown"),
+                "distance_m": vm.get("distance_m", None),
+                "trial": vm.get("trial", None),
+                "condition_key": vm.get("condition_key", "unknown_unknown_unknown"),
+                "trial_key": vm.get("trial_key", "unknown_unknown_unknown_t?"),
+                "parse_ok": bool(vm.get("parse_ok", False)),
+                "num_sampled_frames": len(rows_v),
+                "detectors": det_payload,
+            }
+        video_distance_grouped["by_video"] = by_video
+        video_distance_grouped["by_condition"] = _aggregate_condition_summaries(
+            by_video=by_video,
+            detector_names=[s.name for s in specs],
+            bin_labels=bin_labels,
+        )
 
     payload = {
         "meta": {
@@ -540,14 +902,26 @@ def main() -> int:
             "video_max_frames": int(args.video_max_frames),
             "video_start_sec": float(args.video_start_sec),
             "video_end_sec": float(args.video_end_sec),
+            "distance_range_m": [float(dist_start_m), float(dist_end_m)],
+            "distance_bins_m": [float(x) for x in dist_edges],
+            "speed_mph": float(args.speed_mph),
+            "distance_fps": float(args.distance_fps),
+            "initial_distance_m": float(args.initial_distance_m),
             "device": args.device,
             "conf": float(args.conf),
             "iou": float(args.iou),
             "target_class": args.target_class,
             "detectors": [asdict(s) for s in specs],
             "ssd_removed": True,
+            "metric_validity": {
+                "top_misclass": "legacy_global_top_proxy_not_attack_success",
+                "roi_localized": False,
+                "paired_clean_active": False,
+                "usable_for_joint_asr": False,
+            },
         },
         "summary": summary,
+        "video_distance_grouped": video_distance_grouped,
         "images": per_image_results,
     }
 
@@ -567,6 +941,21 @@ def main() -> int:
                 "source_path",
                 "frame_index",
                 "frame_time_sec",
+                "distance_elapsed_sec",
+                "distance_traveled_m",
+                "distance_traveled_ft",
+                "distance_to_sign_m",
+                "distance_to_sign_ft",
+                "video_progress_0_1",
+                "distance_est_m_quarter",
+                "distance_bin_m",
+                "video_type",
+                "daynight",
+                "uvnorm",
+                "trial",
+                "condition_key",
+                "trial_key",
+                "parse_ok",
                 "detector_name",
                 "detector_type",
                 "detector_model",
@@ -594,6 +983,21 @@ def main() -> int:
                         rec.get("source_path", rec["image_path"]),
                         rec.get("frame_index", ""),
                         rec.get("frame_time_sec", ""),
+                        rec.get("distance_elapsed_sec", ""),
+                        rec.get("distance_traveled_m", ""),
+                        rec.get("distance_traveled_ft", ""),
+                        rec.get("distance_to_sign_m", ""),
+                        rec.get("distance_to_sign_ft", ""),
+                        rec.get("video_progress_0_1", ""),
+                        rec.get("distance_est_m_quarter", ""),
+                        rec.get("distance_bin_m", ""),
+                        (rec.get("video_name_meta", {}) or {}).get("video_type", ""),
+                        (rec.get("video_name_meta", {}) or {}).get("daynight", ""),
+                        (rec.get("video_name_meta", {}) or {}).get("uvnorm", ""),
+                        (rec.get("video_name_meta", {}) or {}).get("trial", ""),
+                        (rec.get("video_name_meta", {}) or {}).get("condition_key", ""),
+                        (rec.get("video_name_meta", {}) or {}).get("trial_key", ""),
+                        (rec.get("video_name_meta", {}) or {}).get("parse_ok", ""),
                         name,
                         row.get("detector_type", ""),
                         row.get("detector_model", ""),
