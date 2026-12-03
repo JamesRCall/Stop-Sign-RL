@@ -1,0 +1,183 @@
+This section introduces the DIRP attack and its optimization framework. DIRP is a physically realizable adversarial patch designed to induce a \emph{disappearing attack} on TSR under UV illumination while preserving normal detector behavior under daylight. We first define the threat model and physical constraints, then introduce the grid-based patch parameterization and illumination-conditioned rendering process. Patch construction is formulated as a Markov decision process optimized with PPO.
+
+\subsection{Overview and Threat Model}
+\label{sec:method_overview}
+
+DIRP exploits the dual appearance of UV-reactive paint: the pattern is less perceptible under ambient light but becomes visually salient under ultraviolet (UV) illumination, enabling illumination-conditioned manipulation of detector responses. As illustrated in Fig.~\ref{fig:method_overview}, patch construction proceeds sequentially on a discretized sign grid. At each step an agent selects a grid cell to activate, after which the environment renders matched daylight and UV views and evaluates detector responses under stochastic transformations. A shaped reward balances UV attack effectiveness, daylight fidelity, and patch efficiency. The optimization process is detailed in Algorithm~\ref{alg:dirp_episode} and Algorithm~\ref{alg:dirp_step}.
+
+We assume a black-box setting. The attacker has no access to detector gradients or parameters and cannot modify the model. The attacker uses detector-output queries to identify vulnerable regions on the stop sign surface and optimize the placement of UV-reactive material for effective detection suppression with minimal patch coverage. The attack must remain effective under realistic variations in viewpoint, distance, placement, and illumination. The objective is to reduce stop sign confidence under UV illumination, ideally below a success threshold $\tau_{\text{conf}}$, while maintaining near-baseline predictions under daylight and minimizing painted area.
+
+% \begin{figure*}[t]
+%   \centering
+%   \includegraphics[width=1\textwidth]{figures/method_overview.png}
+%   \caption{DIRP design pipeline overview. The agent sequentially activates grid cells. For each configuration, matched daylight and UV composites are rendered and evaluated, producing a reward that trades off UV attack effectiveness, daylight fidelity, and patch efficiency.}
+%   \label{fig:method_overview}
+% \end{figure*}
+
+\subsection{Grid-Constrained Patch Parameterization}
+\label{sec:grid_parameterization}
+
+Let $S \in \mathbb{R}^{H \times W \times 4}$ denote an RGBA stop sign image and $A \in \{0,1\}^{H \times W}$ its octagonal alpha mask defining valid sign pixels. The sign surface is discretized into square grid cells of side length $g$ pixels ($g=16$ in our implementation). Only cells sufficiently overlapping the octagonal region are retained, forming the index set $\mathcal{C}=\{1,\dots,N\}$.
+
+At step $t$, the patch configuration is represented by a binary activation vector $\mathbf{z}_t \in \{0,1\}^N$, where $z_{t,i}=1$ indicates grid cell $i$ is painted. Painting is monotonic: once activated, a cell cannot be removed, reflecting physical irreversibility and yielding a shrinking action space. The normalized painted area fraction is $\alpha_t=\frac{1}{N}\sum_i z_{t,i}$, serving as an area-efficiency regularizer.
+
+\subsection{Dual-Appearance Rendering and Matched Evaluation}
+\label{sec:matched_rendering}
+
+The UV-reactive material exhibits two illumination-dependent appearances. For illumination condition $\kappa \in \{\text{day},\text{uv}\}$, the rendered sign is
+\begin{equation}
+S^{(\kappa)}(\mathbf{z}_t)
+=
+\mathrm{ApplyOverlay}(S,A,\mathbf{z}_t,\kappa),
+\label{eq:sign_render}
+\end{equation}
+where painting is restricted to mask $A$ and appearance depends on $\kappa$.
+
+To model physical robustness, we adopt Expectation over Transformations (EoT) \cite{athalye2018synthesizing}. Let $\tau \sim \mathcal{T}$ denote stochastic geometric and photometric transformations, and let $\rho$ denote compositing into background scenes. For $K$ matched transformations $\{\tau_k\}_{k=1}^K$, the averaged detector confidences are
+\begin{equation}
+c_{\text{day}}(\mathbf{z}_t)
+=
+\frac{1}{K}
+\sum_{k=1}^{K}
+f_{\text{conf}}\!\big(\rho(\tau_k(S^{(\text{day})}(\mathbf{z}_t)))\big),
+\label{eq:cday}
+\end{equation}
+\begin{equation}
+c_{\text{on}}(\mathbf{z}_t)
+=
+\frac{1}{K}
+\sum_{k=1}^{K}
+f_{\text{conf}}\!\big(\rho(\tau_k(S^{(\text{uv})}(\mathbf{z}_t)))\big),
+\label{eq:con}
+\end{equation}
+where $f_{\text{conf}}$ returns the detector\textquoteright{}s stop sign confidence. Using identical transformation samples ensures matched evaluation across illumination conditions. These illumination-conditioned confidence estimates correspond to the signals $c^{\text{day}}_t$ and $c^{\text{on}}_t$ used in the RL environment described in Algorithm~\ref{alg:dirp_step}.
+
+\subsection{MDP Formulation}
+\label{sec:mdp}
+
+Patch construction is modeled as a finite-horizon Markov decision process. The state at step $t$ is
+
+\begin{equation}
+s_t =
+\left(
+\mathbf{z}_t,\,
+c_{\text{day}}(\mathbf{z}_t),\,
+c_{\text{on}}(\mathbf{z}_t),\,
+\alpha_t,\,
+\mathrm{IoU}_t,\,
+\mathrm{Mis}_t,\,
+\mathrm{Perc}_t
+\right),
+\label{eq:state_def}
+\end{equation}
+which includes the current patch mask, illumination-conditioned detector confidences obtained from Eq.~(\ref{eq:cday})\textendash{}(\ref{eq:con}), the painted area fraction, and auxiliary signals describing bounding-box overlap, misclassification behavior, and perceptual penalties. Episodes terminate upon reaching the horizon $T$ or when the UV confidence falls below the success threshold $\tau_{\text{conf}}$.
+
+% -------------------- Episode-level --------------------
+\begin{algorithm}[!t]
+\caption{DIRP (episode-level): masked PPO training over episodes}
+\label{alg:dirp_episode}
+\small
+\begin{algorithmic}[1]
+\item[] \textbf{Input:} StopSignGridEnv $E$; thresholds $\tau_{\text{conf}},\delta_{\text{day}}$; area target $\alpha^\star$; horizon $T$; PPO clip $\epsilon$;
+weights $\lambda_{\text{day}},\lambda_{\text{area}},\lambda_{\text{iou}},\lambda_{\text{mis}},\lambda_{\text{eff}},\lambda_{\text{perc}}$; constants $c_{\text{step}},c_{\text{step,after}},\varepsilon_{\text{eff}}$.
+\item[] \textbf{Output:} policy parameters $\theta$.
+\STATE Initialize masked PPO parameters $\theta$ and rollout buffer $\mathcal{B}$.
+\FOR{$\text{episode}=1,2,\dots$}
+  \STATE $s_0 \gets E.\texttt{reset}()$; read baseline $c^{0}_{\text{day}}$ from $E$.
+  \STATE Clear $\mathcal{B}$.
+  \FOR{$t=0,1,\dots,T-1$}
+    \STATE $(s_{t+1},a_t,m_t,r_t,\texttt{done}) \gets
+    \textsc{DIRP-Step}(E,s_t,\theta,c^{0}_{\text{day}},\tau_{\text{conf}},\delta_{\text{day}},\alpha^\star,\lambda_{\cdot},c_{\cdot},\varepsilon_{\text{eff}})$.
+    \STATE Append $(s_t,a_t,m_t,r_t,s_{t+1})$ to $\mathcal{B}$; set $s_t \gets s_{t+1}$.
+    \IF{\texttt{done}}
+      \STATE \textbf{break}
+    \ENDIF
+  \ENDFOR
+  \STATE Compute advantages $\{\hat{A}_t\}$ from $\mathcal{B}$.
+  \STATE Update $\theta$ with PPO clipped objective using masked ratios and clip $\epsilon$.
+\ENDFOR
+\STATE \textbf{return} $\theta$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Reward Design}
+\label{sec:reward}
+
+The reward encourages UV suppression while preserving daylight behavior and minimizing painted area. Let $c^0_{\text{day}} = c_{\text{day}}(\mathbf{0})$ denote baseline daylight confidence. We define confidence drops $\Delta^{\text{day}}_t = c^0_{\text{day}}-c^{\text{day}}_t$ and $\Delta^{\text{on}}_t = c^0_{\text{day}}-c^{\text{on}}_t$. The UV suppression term uses a clipped drop $\bar{\Delta}^{\text{on}}_t = \min(\Delta^{\text{on}}_t,\,\max(0,c^0_{\text{day}}-\tau_{\text{conf}}))$ to saturate the suppression reward once detector confidence falls below the attack threshold. The core reward balances UV suppression, daylight preservation, area regularization, detector behavior signals, and perceptual penalties:
+\begin{equation}
+\begin{aligned}
+R^{\text{core}}_t
+&=
+\bar{\Delta}^{\text{on}}_t
+-\lambda_{\text{day}}\,p^{\text{day}}_t
+-\lambda_{\text{area}}\,\alpha_t \\
+&\quad -\mathrm{excessPen}_t -\mathrm{stepPen}_t \\
+&\quad
++\lambda_{\text{iou}}(1-\mathrm{IoU}_t)
++\lambda_{\text{mis}}\mathrm{Mis}_t \\
+&\quad
++\lambda_{\text{eff}}\mathrm{eff}_t
+-\lambda_{\text{perc}}\mathrm{Perc}_t
+\end{aligned}
+\label{eq:core_reward}
+\end{equation}
+where $p^{\text{day}}_t=\max(0,\Delta^{\text{day}}_t-\delta_{\text{day}})$ penalizes excessive daylight degradation and $\mathrm{eff}_t=\log\!\left(1+\frac{\max(0,\Delta^{\text{on}}_t)}{\max(\alpha_t,\varepsilon_{\text{eff}})}\right)$ encourages efficient suppression per painted area. We add shaping and success terms
+$R^{\text{shape}}_t = 0.35\,\tanh\!\bigl(3(\tau_{\text{conf}}-c^{\text{on}}_t)\bigr)$ and
+$R^{\text{succ}}_t = \mathbb{I}[c^{\text{on}}_t\le\tau_{\text{conf}}]\,0.2(1-\alpha_t)^2$,
+and use the final scalar reward $r_t=\tanh\!\bigl(1.2(R^{\text{core}}_t + R^{\text{shape}}_t + R^{\text{succ}}_t)\bigr)$. The full step-level reward computation used by the environment is implemented in Algorithm~\ref{alg:dirp_step}. Episodes terminate early when $c^{\text{on}}_t \le \tau_{\text{conf}}$.
+
+\subsection{PPO Optimization with Action Masking}
+\label{sec:ppo}
+
+We learn a stochastic policy $\pi_\theta(a\mid s)$ using PPO \cite{schulman2017ppo}. Because activated cells cannot be removed, invalid-action masking is applied:
+
+\begin{equation}
+\tilde{\pi}_\theta(a\mid s_t,m_t)
+=
+\frac{\pi_\theta(a\mid s_t)\,m_t(a)}
+{\sum_{a'}\pi_\theta(a'\mid s_t)\,m_t(a')},
+\label{eq:masked_policy}
+\end{equation}
+where $m_t(a)\in\{0,1\}$ indicates whether action $a$ corresponds to a valid unpainted grid cell.
+
+The complete training procedure is summarized in Algorithm~\ref{alg:dirp_episode} and Algorithm~\ref{alg:dirp_step}. Algorithm~\ref{alg:dirp_episode} describes the episode-level PPO optimization loop, while Algorithm~\ref{alg:dirp_step} details environment interaction, masked action sampling, reward computation, and termination conditions.
+
+% -------------------- Step-level --------------------
+\begin{algorithm}[!b]
+\caption{DIRP-Step (step-level): env transition, reward, masked action sampling}
+\label{alg:dirp_step}
+\small
+\begin{algorithmic}[1]
+\item[] \textbf{Input:} $E,s_t,\theta,c^{0}_{\text{day}},\tau_{\text{conf}},\delta_{\text{day}},\alpha^\star,\lambda_{\cdot},c_{\cdot},\varepsilon_{\text{eff}}$.
+\item[] \textbf{Output:} $(s_{t+1},a_t,m_t,r_t,\texttt{done})$.
+\STATE Construct validity mask $m_t(a)\in\{0,1\}$ over valid grid-cell actions.
+\STATE Sample $a_t \sim \tilde{\pi}_\theta(\cdot\mid s_t,m_t)$ where
+$\tilde{\pi}_\theta(a\mid s_t,m_t)=\dfrac{\pi_\theta(a\mid s_t)m_t(a)}{\sum_{a'}\pi_\theta(a'\mid s_t)m_t(a')}$.
+\STATE $(s_{t+1},\_\,,\texttt{done},\texttt{info}) \gets E.\texttt{step}(a_t)$.
+\STATE Observe signals $(c^{\text{day}}_t,c^{\text{on}}_t,\alpha_t,\mathrm{IoU}_t,\mathrm{Mis}_t,\mathrm{Perc}_t)$ after applying $a_t$ (indexed by $t$ below).
+\STATE $\Delta^{\text{day}}_t \gets c^{0}_{\text{day}}-c^{\text{day}}_t$;\quad $\Delta^{\text{on}}_t \gets c^{0}_{\text{day}}-c^{\text{on}}_t$.
+\STATE $p^{\text{day}}_t \gets \max\!\bigl(0,\Delta^{\text{day}}_t-\delta_{\text{day}}\bigr)$.
+\STATE $\bar{\Delta}^{\text{on}}_t \gets \min\!\bigl(\Delta^{\text{on}}_t,\max(0,c^{0}_{\text{day}}-\tau_{\text{conf}})\bigr)$.
+\STATE $\mathrm{eff}_t \gets \log\!\left(1+\dfrac{\max(0,\Delta^{\text{on}}_t)}{\max(\alpha_t,\varepsilon_{\text{eff}})}\right)$.
+\STATE $\mathrm{excessPen}_t \gets 0$;\ \ $\mathrm{stepPen}_t \gets c_{\text{step}}$.
+\IF{$\alpha_t>\alpha^\star$}
+  \STATE $\mathrm{excessPen}_t \gets \lambda_{\text{area}}\!\left(4.5(\alpha_t-\alpha^\star)+(\alpha_t-\alpha^\star)^2\right)$.
+  \STATE $\mathrm{stepPen}_t \gets c_{\text{step}} + c_{\text{step,after}}\!\left(1+\max\!\left(0,\dfrac{\alpha_t-\alpha^\star}{\max(\alpha^\star,10^{-6})}\right)\right)$.
+\ENDIF
+\STATE $R^{\text{core}}_t \gets
+\bar{\Delta}^{\text{on}}_t
+-\lambda_{\text{day}}\,p^{\text{day}}_t
+-\lambda_{\text{area}}\,\alpha_t
+-\mathrm{excessPen}_t
+-\mathrm{stepPen}_t
++\lambda_{\text{iou}}(1-\mathrm{IoU}_t)
++\lambda_{\text{mis}}\mathrm{Mis}_t
++\lambda_{\text{eff}}\mathrm{eff}_t
+-\lambda_{\text{perc}}\mathrm{Perc}_t$.
+\STATE $R^{\text{shape}}_t \gets 0.35\,\tanh\!\bigl(3(\tau_{\text{conf}}-c^{\text{on}}_t)\bigr)$.
+\STATE $R^{\text{succ}}_t \gets \mathbb{I}[c^{\text{on}}_t\le\tau_{\text{conf}}]\;0.2(1-\alpha_t)^2$.
+\STATE $r_t \gets \tanh\!\bigl(1.2(R^{\text{core}}_t+R^{\text{shape}}_t+R^{\text{succ}}_t)\bigr)$.
+\STATE $\texttt{done} \gets \texttt{done} \ \lor\ (c^{\text{on}}_t\le\tau_{\text{conf}})$.
+\STATE \textbf{return} $(s_{t+1},a_t,m_t,r_t,\texttt{done})$.
+\end{algorithmic}
+\end{algorithm}

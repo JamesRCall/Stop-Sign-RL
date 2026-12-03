@@ -1,3 +1,10 @@
+"""Simulation/rendering boundary for paired-state, cell/material patch search.
+
+Rendering and the exact detector-image ledger live here; attack predicates live
+in attack_objective.py. The physical still-image pipeline is separate and must
+not be assumed to provide the simulator's ROI-localized success measurements.
+Historical exports and current objective definitions are versioned separately.
+"""
 from __future__ import annotations
 from typing import Tuple, Dict, Any, List, Optional, Sequence
 import math
@@ -525,6 +532,12 @@ class TrafficSignGridEnv(gym.Env):
     # ----------------------------- lifecycle ---------------------------------
 
     def reset(self, *, seed: Optional[int] = None, options: Optional[Dict[str, Any]] = None):
+        """Choose one scene and cache paired clean outputs for its whole episode.
+
+        Placement/transform seeds remain fixed while cells accumulate, so a
+        reward change compares patch edits rather than independently resampled
+        scenes. Clean-reference images are included in the query counter.
+        """
         super().reset(seed=seed)
         if seed is not None:
             self.rng = np.random.default_rng(seed)
@@ -1021,7 +1034,11 @@ class TrafficSignGridEnv(gym.Env):
         return divmod(token, int(self.paint_action_count))
 
     def next_step_detector_query_cost(self) -> int:
-        """Return the exact number of detector images a valid next step uses."""
+        """Forecast charged images for one valid action, excluding any reset.
+
+        Normal evaluation measures both day and active branches; active-only
+        search measures one branch. This count is used before spending budget.
+        """
 
         eval_k = self._current_eval_K(self._last_drop_on_s)
         multiplier = 1 if self.active_only_steps else 2
@@ -1069,6 +1086,8 @@ class TrafficSignGridEnv(gym.Env):
         images: List[Image.Image],
         sign_boxes: List[Tuple[float, float, float, float]],
     ):
+        # Charge images, not calls: a batch of K images spends K queries. Count
+        # before inference because a failing call may still have reached a target.
         self._detector_queries += int(len(images))
         self._detector_requests += 1
         detections = self.det.infer_detections_batch(images)

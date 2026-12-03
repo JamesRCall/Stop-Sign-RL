@@ -1,0 +1,129 @@
+
+\section{Additional Digital Evaluation and Random-Trial Accounting}
+\label{app:additional_digital}
+
+\subsection{Daylight Confidence and Area Constraints}
+
+Table~\ref{tab:supp_digital} summarizes 100 saved digital evaluation episodes per detector (600 episodes total). These evaluations are distinct from the five-run baseline comparison reported in the main paper.
+
+We define the daylight confidence drop as
+$c_{\mathrm{base}}-c_{\mathrm{patched,off}}$,
+where negative values indicate increased confidence after applying the patch. Across the saved evaluation episodes, no observed daylight drop exceeds 0.05. This finding concerns detector confidence and does not establish that the perturbations are visually imperceptible to human observers.
+
+The saved evaluations penalize coverage above 0.30 through a soft area cap. Table~\ref{tab:supp_digital} reports the number of episodes exceeding that threshold.
+
+The accompanying data record the settings used to interpret the digital evaluation metrics. All reported averages are arithmetic means over the corresponding saved episodes.
+
+\begin{table}[H]
+\centering\small
+\caption{Saved digital evaluation across 100 episodes per detector. Success counts follow the recorded success flag with a confidence target of 0.20. Area denotes the activated fraction of the sign support. Daylight confidence drops are signed, and the final column counts episodes exceeding an area fraction of 0.30.}
+\label{tab:supp_digital}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr}
+\toprule
+Detector & Successes & Mean UV conf. & Mean area & Mean day drop & Max. day drop & Area $>0.30$ \\
+\midrule
+FRCNNv2 & 94/100 & 0.198 & 0.390 & -0.00006 & +0.00014 & 57 \\
+FCOS & 86/100 & 0.189 & 0.451 & +0.01169 & +0.04789 & 38 \\
+RetNetv2 & 100/100 & 0.174 & 0.220 & +0.00001 & +0.00033 & 6 \\
+RT-DETR & 97/100 & 0.201 & 0.307 & -0.00073 & +0.00137 & 43 \\
+YOLOv11 & 100/100 & 0.167 & 0.179 & -0.00104 & +0.00476 & 0 \\
+YOLOv8 & 100/100 & 0.165 & 0.178 & -0.00117 & +0.01342 & 0 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{All Recorded Random Trials}
+
+Each Random baseline run evaluates 50 candidate patches. Across five runs per detector, this produces 250 recorded candidates. Table~\ref{tab:supp_random} summarizes all recorded candidates, rather than only the candidate selected from each run.
+
+Because the run-level seed ranges overlap, the 250 records contain only 54 distinct \texttt{trial\_seed} identifiers per detector. These records therefore should not be interpreted as 250 independent optimization trials. We report descriptive statistics without independence-based significance testing.
+
+The area reduction is computed by comparing the five-run mean DIRP coverage with the mean coverage across all recorded Random candidates. This comparison characterizes the relative area distributions but does not establish equivalent optimization budgets. DIRP and Random search have different optimization histories, and the reported reduction is not an equal-query or end-to-end computational-cost comparison.
+
+Furthermore, candidate-level success differs from run-level success after selecting the best of 50 candidates. The success counts in Table~\ref{tab:supp_random} refer exclusively to individual recorded candidates before selection.
+
+\begin{table}[H]
+\centering\small
+\caption{Descriptive results for all recorded Random candidates and their area comparison with DIRP. Each detector has 250 candidate records containing 54 distinct trial-seed identifiers. Success is evaluated per candidate before best-of-50 selection; Random mean area includes successful and unsuccessful candidates. DIRP mean area is taken from the separate five-run comparison.}
+\label{tab:supp_random}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr}
+\toprule
+Detector & Random successes & Random success (\%) & Random mean area & DIRP mean area & Area reduction (\%) \\
+\midrule
+FRCNNv2 & 22/250 & 8.8 & 0.985 & 0.343 & 65.2 \\
+FCOS & 93/250 & 37.2 & 0.908 & 0.454 & 50.0 \\
+RetNetv2 & 250/250 & 100.0 & 0.540 & 0.227 & 58.0 \\
+RT-DETR & 100/250 & 40.0 & 0.895 & 0.289 & 67.8 \\
+YOLOv11 & 250/250 & 100.0 & 0.401 & 0.143 & 64.4 \\
+YOLOv8 & 250/250 & 100.0 & 0.421 & 0.161 & 61.7 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Control-Aware Physical Comparisons and Color Selection}
+\label{app:control_color}
+
+\subsection{Daytime Controls and Nighttime Pose Contexts}
+
+Table~\ref{tab:supp_controls} reports daytime UV-off mean confidence differences between patched and clean signs. The largest absolute differences across the six detectors are 0.00420 for Paint and 0.02786 for Spray. These descriptive comparisons use the recorded exposures.
+
+For nighttime UV-on conditions, comparisons are performed at the pose level, where each pose corresponds to one measured distance--angle combination. Let
+$\bar c_{\mathrm{clean,on}}$ and
+$\bar c_{\mathrm{spray,on}}$
+denote the mean confidence across the three supplied captures for Clean and Spray, respectively, at a given pose.
+
+A pose is eligible when
+$\bar c_{\mathrm{clean,on}}>0.20$.
+Among eligible poses, we count those for which
+$\bar c_{\mathrm{spray,on}}\leq0.20$.
+
+The resulting counts describe pose-level detection confidence under Spray/UV-on. Distances use the $2.5\times$ full-scale angular-size conversion.
+
+\begin{table}[H]
+\centering\small
+\caption{Additional physical control comparisons. Daytime columns report patched-minus-clean mean confidence under UV-off illumination. Nighttime counts use pose-averaged UV-on confidence with threshold 0.20. All detectors are evaluated over 25 measured distance--angle poses; eligibility requires clean-sign confidence above 0.20.}
+\label{tab:supp_controls}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr}
+\toprule
+Detector & Day Paint $-$ Clean & Day Spray $-$ Clean & Eligible night poses & Spray low / eligible \\
+\midrule
+YOLOv8 & +0.00246 & -0.02722 & 25 & 14/25 \\
+YOLOv11 & -0.00391 & -0.02786 & 21 & 16/21 \\
+FRCNNv2 & -0.00026 & -0.00023 & 25 & 3/25 \\
+FCOS & +0.00282 & -0.01905 & 25 & 2/25 \\
+RetNetv2 & +0.00180 & -0.00397 & 25 & 7/25 \\
+RT-DETR & -0.00420 & -0.00434 & 25 & 0/25 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Per-Detector Single-Color Results}
+
+Table~\ref{tab:supp_color} summarizes the single-color digital sweep across six detectors. For each detector--color combination, five coverage fractions are evaluated using 75 trial records per fraction, yielding 375 records per combination. The reported means weight the five coverage fractions equally.
+
+Yellow achieves the highest average confidence reduction across the six detectors (0.38763), followed by Orange (0.35957). Yellow ranks first for four detectors, whereas Faster R-CNN favors Orange and YOLOv8 favors White when averaged over the evaluated coverage fractions. These results support Yellow as a shared configuration based on aggregate effectiveness, rather than a color that is optimal for every architecture.
+
+\begin{table}[H]
+\centering\small
+\caption{Mean UV confidence reduction for six fluorescent colors, averaged equally across five tested coverage fractions. Each detector--color combination comprises 375 trial records. Higher values indicate stronger suppression, and bold indicates the highest mean for each detector. These measurements are obtained from digital simulations rather than physical material tests.}
+\label{tab:supp_color}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr}
+\toprule
+Detector & Blue & Green & Orange & Red & White & Yellow \\
+\midrule
+YOLOv8 & 0.482 & 0.411 & 0.464 & 0.317 & \textbf{0.572} & 0.497 \\
+YOLOv11 & 0.379 & 0.479 & 0.558 & 0.348 & 0.481 & \textbf{0.573} \\
+FRCNNv2 & 0.149 & 0.126 & \textbf{0.331} & 0.043 & 0.094 & 0.191 \\
+FCOS & 0.249 & 0.208 & 0.253 & 0.178 & 0.215 & \textbf{0.328} \\
+RetNetv2 & 0.252 & 0.414 & 0.384 & 0.158 & 0.226 & \textbf{0.485} \\
+RT-DETR & 0.036 & 0.075 & 0.168 & 0.023 & 0.177 & \textbf{0.253} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\noindent\textbf{Source data and reproducibility.}
+The archive includes the digital and physical data exports. The accompanying analysis script verifies coverage and reproduces the control comparisons from the anonymized image-level scores.

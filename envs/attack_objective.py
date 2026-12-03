@@ -229,6 +229,11 @@ def summarize_detection(
     a person or car elsewhere in the background would otherwise count as success.
     Only boxes whose IoU with the known rendered sign exceeds the configured
     localization threshold participate in classification metrics.
+
+    ``sign_box`` and detector boxes use full-frame xyxy pixel coordinates.
+    ``source_class_id`` is the original label; ``attack_target_id`` is the
+    desired wrong label, if any. Missing localized detections have zero score;
+    eligibility of the corresponding clean scene is checked by the caller.
     """
     boxes = list(detection.get("boxes", []) or [])
     confs = list(detection.get("confs", []) or [])
@@ -336,6 +341,8 @@ def aggregate_metrics(rows: Iterable[TransformAttackMetrics]) -> AggregateAttack
         if row.top_class is not None:
             counts[int(row.top_class)] = counts.get(int(row.top_class), 0) + 1
 
+    # Average binary outcomes separately from confidence: a low mean confidence
+    # can hide failed transforms and is not the same as a high success fraction.
     return AggregateAttackMetrics(
         n=len(values),
         mean_source_conf=mean(row.source_conf for row in values),
@@ -360,7 +367,11 @@ def aggregate_metrics(rows: Iterable[TransformAttackMetrics]) -> AggregateAttack
 
 
 def attack_success(metrics: AggregateAttackMetrics, config: AttackObjectiveConfig) -> bool:
-    """Apply the selected mode's explicit EOT success-rate criterion."""
+    """Test the attack rate, before day/area/clean-eligibility constraints.
+
+    The environment combines this result with those other constraints to form
+    joint success. Do not report this predicate alone as full feasibility.
+    """
     rates = {
         "disappearance": metrics.disappearance_rate,
         "untargeted_misclassification": metrics.untargeted_rate,

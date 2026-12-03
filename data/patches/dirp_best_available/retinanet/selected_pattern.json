@@ -1,0 +1,101 @@
+{
+  "model": "retinanet",
+  "method": "DIRP / PPO",
+  "selection_rule": "minimum saved successful area_frac with an explicit cell trace; tie: lower after_conf, episode_index, source path",
+  "selection_is_global_optimum": false,
+  "source_file": "runs\\paper_data\\compare\\retinanet_v2_N5_seed1000\\ppo_summary.json",
+  "source_sha256": "87239e045a853290af1b165f97d1e4d94560df791c190dc3f73aa8a6f7a305ce",
+  "source_model_checkpoint": "./_runs/finished_detectors/ppo_grid_uv_torchvision_retinanet_resnet50_fpn_v2_759808_steps.zip",
+  "source_vecnormalize": "./_runs/finished_detectors/ppo_grid_uv_torchvision_retinanet_resnet50_fpn_v2_vecnormalize.pkl",
+  "source_pools": [
+    {
+      "file": "runs\\paper_data\\eval\\retinanet_summary.json",
+      "episodes": 100,
+      "successful_recoverable_traces": 0
+    },
+    {
+      "file": "runs\\paper_data\\compare\\retinanet_v2_N5_seed1000\\ppo_summary.json",
+      "episodes": 5,
+      "successful_recoverable_traces": 5
+    }
+  ],
+  "episode": {
+    "episode_index": 2,
+    "seed": 1002,
+    "success": true,
+    "steps": 37,
+    "base_conf": 0.9997590978940328,
+    "after_conf": 0.1998599668343862,
+    "drop_on": 0.7998991310596466,
+    "drop_day": 1.366933186852659e-05,
+    "area_frac": 0.167420814479638,
+    "drop_per_area": 4.777775890923835,
+    "mean_iou": 0.6666666666666666,
+    "misclass_rate": 0.0,
+    "selected_cells": 37.0,
+    "reward_final": 0.9620805343413806,
+    "eval_K_used": 3.0,
+    "runtime_sec": 14.848701593466103,
+    "runtime_per_step_sec": 0.4013162592828676,
+    "area_cap_exceeded": false,
+    "note": "",
+    "trace": {
+      "phase": "grid_uv",
+      "grid_cell_px": 16,
+      "selected_indices": [
+        5,
+        11,
+        22,
+        25,
+        28,
+        42,
+        44,
+        47,
+        54,
+        69,
+        82,
+        100,
+        105,
+        110,
+        113,
+        116,
+        125,
+        128,
+        157,
+        162,
+        164,
+        174,
+        179,
+        202,
+        205,
+        214,
+        218,
+        223,
+        228,
+        231,
+        234,
+        241,
+        244,
+        250,
+        259,
+        266,
+        278
+      ],
+      "place_seed": 1313987338,
+      "transform_seeds": [
+        836427526,
+        1644279242,
+        723983710
+      ]
+    },
+    "overlay_image_path": "",
+    "composited_image_path": ""
+  },
+  "lowest_area_success_in_100_episode_summary": {
+    "episode_index": 70,
+    "seed": 1070,
+    "area_frac": 0.1493212669683258,
+    "after_conf": 0.17069077491760254
+  },
+  "warning": "Scene-conditioned digital success is not certification of this fixed physical layout. Some 100-episode summaries lack cell traces."
+}

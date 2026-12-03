@@ -202,6 +202,7 @@ class TaskSpec:
         return f"{self.source_class}->{self.target_class or '*'}"
 
     def resolved_environment(self, manifest_directory: Path) -> Dict[str, Any]:
+        """Resolve asset paths relative to the manifest, not the caller's shell."""
         result = dict(self.environment)
         for key in _PATH_FIELDS:
             value = result.get(key)
@@ -343,6 +344,11 @@ def _parse_task(
 
 
 def _validate_split_leakage(tasks: Sequence[TaskSpec], leakage_keys: Sequence[str]) -> None:
+    """Reject shared declared identities across splits before any model is run.
+
+    These checks depend on honest IDs in the input manifest. They cannot detect
+    the same physical capture renamed under different run/background IDs.
+    """
     valid_keys = set(DEFAULT_LEAKAGE_KEYS) | {"detector_id", "source_target_pair"}
     unknown = sorted(set(leakage_keys) - valid_keys)
     if unknown:
@@ -365,6 +371,11 @@ def _validate_split_leakage(tasks: Sequence[TaskSpec], leakage_keys: Sequence[st
 
 
 def load_task_manifest(path: str | Path) -> TaskManifest:
+    """Parse strict JSON, validate split bindings, and preserve two hash scopes.
+
+    The source digest identifies exact bytes; the canonical digest identifies
+    equivalent JSON content despite whitespace or key-order changes.
+    """
     source = Path(path)
     if not source.is_file():
         raise FileNotFoundError(f"task manifest not found: {source}")

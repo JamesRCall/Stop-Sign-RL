@@ -24,6 +24,11 @@ def sha256_file(path: Union[str, Path]) -> Optional[str]:
 
 
 def file_record(path: Union[str, Path]) -> Dict[str, Any]:
+    """Keep a missing input explicit (null size/hash), rather than inventing it.
+
+    A recorded filename is provenance, not evidence that a trained policy or
+    external dataset is present in the checkout.
+    """
     file_path = Path(path).resolve()
     return {
         "path": str(file_path),

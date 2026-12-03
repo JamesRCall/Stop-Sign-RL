@@ -1,0 +1,31 @@
+
+\subsection{Traffic Sign Recognition in Autonomous Driving}
+
+TSR is a safety-critical component of autonomous driving and advanced driver-assistance systems, encompassing both sign detection and classification~\cite{mogelmose2012tits_survey}. Standard benchmarks include the German Traffic Sign Recognition Benchmark (GTSRB)~\cite{stallkamp2012manvcomputer}, the German Traffic Sign Detection Benchmark (GTSDB)~\cite{houben2013gtsdb}, and the LISA Traffic Sign Dataset~\cite{lisa_dataset}. More recent datasets, such as Mapillary Traffic Sign Dataset~\cite{ertler2020mapillary}, provide greater geographic and class diversity, while broader driving benchmarks, including BDD100K~\cite{yu2020bdd100k} and KITTI~\cite{geiger2012kitti}, capture challenging traffic environments. Modern traffic sign detection commonly relies on object detection architectures such as YOLO~\cite{redmon2016yolo} and Faster R-CNN~\cite{ren2015fasterrcnn}. Unlike cropped-sign classification, object detection must jointly localize and classify signs under variations in viewpoint, distance, illumination, and occlusion, introducing additional attack surfaces for physical adversarial perturbations.
+
+\subsection{Physical and Illumination-Based Adversarial Attacks}
+
+Physical adversarial attacks seek robustness to viewpoint, distance, illumination, and camera processing. Early work transferred perturbations to printed artifacts~\cite{kurakin2017physical}, while Expectation over Transformation (EoT)~\cite{athalye2018synthesizing} optimizes robustness across geometric and photometric transformations.
+
+Brown et al.~\cite{brown2017adversarial} introduced universal patches for classification, and Eykholt et al.~\cite{eykholt2018robust} demonstrated physical traffic sign misclassification. DPatch~\cite{liu2018dpatch} and ShapeShifter~\cite{chen2018shapeshifter} extended patch attacks to object detection. Whereas many physically robust attacks require white-box gradients, black-box approaches use surrogate transfer or detector queries~\cite{lin2024outofbox,zhang2022raw,zimmer2026nir}; DPatch also demonstrates cross-detector transfer~\cite{liu2018dpatch}.
+
+Beyond printed patches, Out-of-Bounding-Box Triggers~\cite{lin2024outofbox} suppress detection through inconspicuous perturbations outside object boundaries. Full-distance evasion~\cite{cheng2024fulldistance} and PapMOT~\cite{long2024papmot} address distance variation and temporal tracking, while TPatch~\cite{zhu2023tpatch} and headlight-activated retroreflective patches~\cite{tsuruoka2025arp} introduce activation-dependent behavior. Other approaches exploit rolling-shutter effects~\cite{sayles2021rollingshutter,fang2026lima}, optical stripes~\cite{guo2024ghoststripe}, and shadows~\cite{mohajeransari2025shadows}. Camera-pipeline-aware studies further show that image capture and processing affect adversarial behavior~\cite{hu2022advcp,zhang2022raw}.
+
+Of particular relevance, FIPatch~\cite{yuan2025fluorescentveil} uses particle swarm optimization to construct UV-triggered fluorescent perturbations for hiding, generative, and misrecognition attacks in a black-box setting. Building on illumination-dependent materials, DIRP formulates patch construction as sequential grid-cell selection optimized with masked PPO~\cite{schulman2017ppo}. Using only detector-output feedback, DIRP jointly optimizes UV-induced detection suppression, daylight confidence preservation, and patch-area efficiency without requiring detector gradients or surrogate models.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=1\textwidth]{figures/method_overview.png}
+  \caption{DIRP design pipeline overview. The agent sequentially activates grid cells. For each configuration, matched daylight and UV composites are rendered and evaluated, producing a reward that trades off UV attack effectiveness, daylight fidelity, and patch efficiency.}
+  \label{fig:method_overview}
+\end{figure*}
+
+\subsection{Structured Optimization and Reinforcement Learning}
+
+Patch shape, placement, and coverage influence physical attack effectiveness. Shape Matters~\cite{chen2022shape} jointly optimizes geometry and texture to improve robustness and transferability; related methods use structured sparsity and multi-granularity optimization to improve transfer and physical applicability under black-box settings~\cite{Ming_2024_CVPR,Yang_2025_ICCV}.
+
+Complementary defenses include patch localization and diffusion-based restoration in DIFFender~\cite{kang2024diffender}, purification and disentanglement in MimicDiffusion~\cite{song2024mimicdiffusion} and CausalDiff~\cite{zhang2024causaldiff}, certified robustness under bounded patch regions in ViP~\cite{li2022vip}, and patch-agnostic protection in PAD~\cite{jing2024pad}. These motivate evaluation under spatial constraints and diverse detector architectures.
+
+RL supports sequential optimization over discrete patch configurations, with PPO~\cite{schulman2017ppo} enabling stochastic policy optimization. SAPatch~\cite{hao2026sapatch} uses a bilevel framework in which RL selects patch parameters while gradient-based optimization generates adversarial texture. SleeperNets~\cite{rathbun2024sleepernets} and attacks on diffusion policies~\cite{chen2024diffusionpolicy} instead examine vulnerabilities in learned policies.
+
+In contrast, DIRP constructs physical patches through RL without detector gradients. Each action selects an unpainted grid cell, with masking enforcing valid selections and reward regularization balancing attack effectiveness against coverage. The formulation integrates black-box detector feedback, illumination-conditioned evaluation, and sequential spatial optimization.

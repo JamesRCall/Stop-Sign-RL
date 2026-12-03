@@ -22,6 +22,8 @@ def exact_material_limit(sign_pixels: int, area_fraction: float) -> int:
         raise ValueError("sign_pixels must be positive")
     if not 0.0 <= float(area_fraction) <= 1.0:
         raise ValueError("area_fraction must be in [0, 1]")
+    # Round down, never to nearest: one extra painted pixel could violate an
+    # inclusive hard cap. Epsilon only absorbs floating-point boundary noise.
     return int(math.floor(float(sign_pixels) * float(area_fraction) + 1e-12))
 
 

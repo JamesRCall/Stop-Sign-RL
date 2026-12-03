@@ -332,6 +332,8 @@ def main():
     episode_rows: List[Dict[str, Any]] = []
     eval_t0 = time.perf_counter()
 
+    # Each reset starts with an empty patch. A frozen policy may therefore emit
+    # a different layout for each scene; this is not a paint-once stencil test.
     for ep_idx in range(int(args.episodes)):
         ep_t0 = time.perf_counter()
         seed_i = None

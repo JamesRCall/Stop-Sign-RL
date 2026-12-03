@@ -131,6 +131,12 @@ def build_backgrounds(bg_mode: str, folder: str, img_size: Tuple[int, int]) -> L
 
 
 def build_env_from_args(args) -> TrafficSignGridEnv:
+    """Translate CLI/config fields into the shared simulator constructor.
+
+    Keep objective, material palette, and geometry translation here so PPO
+    comparisons do not quietly use a different renderer or success threshold.
+    A supplied detector_instance lets related tasks share loaded weights.
+    """
     yolo_weights = resolve_yolo_weights(args.yolo_version, args.yolo_weights)
     detector_type = str(getattr(args, "detector", "yolo")).strip().lower()
     detector_model = str(getattr(args, "detector_model", "") or "").strip()

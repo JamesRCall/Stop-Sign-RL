@@ -1,0 +1,117 @@
+
+% CVPR 2027 review submission. Official author kit, unmodified.
+\documentclass[10pt,onecolumn,letterpaper]{article}
+\usepackage[review]{cvpr}
+\input{supplementary_preamble}
+
+\begin{document}
+
+\title{Learning Illumination-Conditional Physical Adversarial Patches for Traffic Sign Recognition via Constrained Reinforcement Learning\\Supplementary Material}
+
+\author{}
+
+\maketitle
+
+\noindent
+This supplement presents additional evaluations of \textbf{Dual-Illumination Reinforcement Patch (DIRP)}. The digital results cover fluorescent color selection, patch coverage, and PPO training curves. The physical results cover detector confidence across viewing conditions, with 900 images evaluated by six detectors.
+
+\appendix
+
+\section{Simulated Attack Examples}
+\label{app:simulated_examples}
+
+Figure~\ref{fig:simulated_attack_examples} presents representative renderings from successful YOLOv8 evaluation runs using optimized patches. Quantitative digital attack results are reported in the main paper.
+
+\begin{figure*}[bpht]
+\centering
+\includegraphics[width=0.23\textwidth]{figures/digital_patch_example1.png}\hfill
+\includegraphics[width=0.23\textwidth]{figures/digital_patch_example2.png}\hfill
+\includegraphics[width=0.23\textwidth]{figures/digital_patch_example3.png}\hfill
+\includegraphics[width=0.23\textwidth]{figures/digital_patch_example4.png}
+\caption{Representative simulated attacks from successful YOLOv8 evaluation runs after patch optimization.}
+\label{fig:simulated_attack_examples}
+\end{figure*}
+
+\section{Coverage Fraction Across Color Combinations}
+\label{app:color_coverage}
+
+We examine the effects of fluorescent color and patch coverage on UV-activated detection suppression. Suppression is measured by $c_{\text{day}}-c_{\text{uv}}$, where $c_{\text{day}}$ denotes the unpatched daylight baseline confidence and $c_{\text{uv}}$ denotes confidence under UV activation. Larger differences indicate greater suppression.
+
+Experiments use the digital rendering environment described in the main paper, with matched geometric and photometric transformations and random seeds across detectors. Each detector--color--coverage configuration is evaluated over 75 trials. Because trials share experimental settings, they are not assumed to constitute statistically independent observations.
+
+Figure~\ref{fig:color_combo_coverage} compares six fluorescent colors (blue, green, orange, red, white, and yellow) across the evaluated coverage fractions. Yellow achieves the highest mean confidence reduction across the six detectors (0.388) and ranks first for four detectors. However, the preferred color varies by architecture: Faster R-CNN favors orange, whereas YOLOv8 favors white. Section~\ref{app:control_color} provides the numerical comparison.
+
+We therefore select yellow based on its aggregate performance and ease of physical reproduction, rather than assuming a universally optimal color across detector architectures.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/appendix/color_combo_coverage_fraction_print.png}
+\caption{Mean UV confidence reduction ($c_{\text{day}}-c_{\text{uv}}$) across six fluorescent colors and multiple patch coverage fractions. Each configuration is evaluated over 75 trials using matched transformations. Higher values indicate stronger suppression. Yellow achieves the highest aggregate reduction, although color preference varies by detector.}
+\label{fig:color_combo_coverage}
+\end{figure}
+
+\section{Digital Training Curves}
+\label{app:digital_training}
+
+We examine the evolution of patch coverage during PPO training for each detector. Figure~\ref{fig:digital_training_coverage} reports the episode-level fraction of activated grid cells, smoothed using an exponential moving average (EMA) with smoothing factor $0.99$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/appendix/digital_training_coverage_fraction.png}
+\caption{Episode-level patch coverage during PPO training across six detectors, smoothed using an EMA with factor $0.99$. Coverage decreases during early training before stabilizing, illustrating the evolution toward more compact patch configurations.}
+\label{fig:digital_training_coverage}
+\end{figure}
+
+Coverage generally decreases during early training and subsequently stabilizes. Because PPO selects actions stochastically, individual episodes may activate more cells than the final evaluated patches. All six detectors use the same reward formulation, action representation, and optimization procedure; only the queried detector differs.
+
+These curves characterize the evolution of learned patch coverage rather than attack effectiveness. Digital attack success and final patch performance are evaluated separately in the main paper.
+
+\input{sections/06_physical_supplement}
+
+\section{Additional Physical Images and Condition Coverage}
+\label{app:additional_physical}
+
+\subsection{Daytime Physical Appearance}
+
+Figure~\ref{fig:physical_day_examples} presents representative daytime captures for Clean, Paint, and Spray conditions, with UV illumination off and on. All images were acquired at a measured distance of 1\,m and a viewing angle of $+10^\circ$.
+
+The figure shows equal-size crops that retain the surrounding scene. The displayed panels preserve the captured color and exposure. Detector confidence is computed from the original full-resolution frames. At this close viewing distance, the patch markings remain visible under ambient illumination.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/supplementary_final/day_physical_examples.pdf}
+\caption{Representative daytime captures at 1\,m measured distance (2.5\,m full-scale angular-size equivalent) and a $+10^\circ$ viewing angle. Columns show Clean, Paint, and Spray. Rows show UV off and UV on. All panels use the same crop dimensions and retain the scene around the sign.}
+\label{fig:physical_day_examples}
+\end{figure}
+
+\subsection{Raw Confidence Across Distance}
+
+Figures~\ref{fig:physical_raw_distance_day} and~\ref{fig:physical_raw_distance_night} report unadjusted stop-sign detection confidence across measured distances, detectors, materials, and UV illumination states.
+
+Each plotted value is a descriptive mean over three captures at each of the five viewing angles.
+
+The distance-resolved tables report the plotted values, and the nighttime Spray pose matrix resolves those results by viewing angle.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/supplementary_final/confidence_distance_day.pdf}
+\caption{Daytime stop-sign detection confidence versus measured distance across six detectors and three material conditions. Dashed lines indicate UV off; marked solid lines indicate UV on. Each point averages five viewing angles and three captures per angle. The dotted horizontal line indicates the confidence threshold of 0.20. Full-scale angular-size equivalents are 2.5 times the measured distances.}
+\label{fig:physical_raw_distance_day}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/supplementary_final/confidence_distance_night.pdf}
+\caption{Nighttime stop-sign detection confidence versus measured distance without clean-control subtraction. Colors and line styles follow the daytime plot, with shared confidence axes across detectors. Each point averages five viewing angles and three supplied captures per angle. Full-scale angular-size equivalents are 2.5 times the measured distances.}
+\label{fig:physical_raw_distance_night}
+\end{figure}
+
+\subsection{Complete Measurement Exports}
+
+The accompanying \texttt{image\_level\_results.csv} records 5,400 stop-sign confidence scores for the 900 physical images. The \texttt{pose\_level\_results.csv} file provides 900 detector--lighting--material--pose summaries, with separate confidence means for UV off and UV on.
+
+All material--lighting--UV conditions contain 75 captures over 25 poses. Both exports preserve measured distances and their $2.5\times$ full-scale angular-size equivalents.
+
+\input{sections/09_supporting_data}
+
+\end{document}

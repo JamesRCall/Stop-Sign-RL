@@ -84,6 +84,11 @@ class QueryBudgetCallback(BaseCallback):
         self.final_queries = 0
 
     def _query_count(self) -> int:
+        """Sum lifetime image ledgers; PPO timesteps/batches are different units.
+
+        initial_queries accounts for spending from the prior saved training
+        segment. Environment resets must not make this run-level total shrink.
+        """
         values = self.training_env.get_attr("lifetime_detector_queries")
         return self.initial_queries + int(sum(int(value) for value in values))
 
@@ -128,6 +133,7 @@ class QueryBudgetCallback(BaseCallback):
 
     @property
     def rolling_success_rate(self) -> float | None:
+        """Terminal training-window rate, not held-out validation/certification."""
         if not self.terminal_successes:
             return None
         return float(sum(self.terminal_successes) / len(self.terminal_successes))

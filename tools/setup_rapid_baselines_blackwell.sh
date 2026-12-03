@@ -10,7 +10,7 @@ PYTHON="${VENV_PATH}/bin/python"
 "${PYTHON}" -m pip install --upgrade pip
 # PyTorch 2.7+ / CUDA 12.8 provides Blackwell wheels, unlike the paper's old 2.6/cu124 environment.
 "${PYTHON}" -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
-"${PYTHON}" -m pip install -r requirements-rapid-baselines.txt
+"${PYTHON}" -m pip install -r requirements.txt
 "${PYTHON}" - <<'PY'
 import torch
 if not torch.cuda.is_available():

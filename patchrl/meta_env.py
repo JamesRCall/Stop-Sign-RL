@@ -434,6 +434,11 @@ class MetaPatchEnv(gym.Env):
         return False
 
     def action_masks(self) -> np.ndarray:
+        """Allow only connected, unpainted, material/query-feasible additions.
+
+        STOP remains available when no edit can fit the remaining budgets, so
+        the policy never has to buy an infeasible query just to terminate.
+        """
         mask = np.zeros(self.base_action_count + 1, dtype=bool)
         mask[self.stop_action] = True
         if self._active_task is None:
@@ -662,6 +667,8 @@ class MetaPatchEnv(gym.Env):
             _metrics_from_mapping(self._last_base_info), config
         )
         potential_delta = float(current.potential - self._previous_potential.potential)
+        # Reward incremental progress, not absolute potential at every step:
+        # repeatedly lingering at an already-good state should not earn credit.
         material_cost = added_material / max(self._material_budget, 1e-12)
         query_cost = query_delta / float(self._query_budget)
         reward = float(

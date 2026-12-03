@@ -1,0 +1,249 @@
+{
+  "digital_daylight": [
+    {
+      "source": "runs/paper_data/eval/fasterrcnn_summary.json",
+      "n": 100,
+      "mean_daylight_drop": -6.090124448141387e-05,
+      "max_daylight_drop": 0.00014426310857129643,
+      "n_daylight_drop_over_005": 0,
+      "area_cap_mode": "soft",
+      "n_area_over_030": 57
+    },
+    {
+      "source": "runs/paper_data/eval/fcos_summary.json",
+      "n": 100,
+      "mean_daylight_drop": 0.011693007946014404,
+      "max_daylight_drop": 0.04789278904596961,
+      "n_daylight_drop_over_005": 0,
+      "area_cap_mode": "soft",
+      "n_area_over_030": 38
+    },
+    {
+      "source": "runs/paper_data/eval/retinanet_summary.json",
+      "n": 100,
+      "mean_daylight_drop": 1.0701616605123254e-05,
+      "max_daylight_drop": 0.00032560030619299685,
+      "n_daylight_drop_over_005": 0,
+      "area_cap_mode": "soft",
+      "n_area_over_030": 6
+    },
+    {
+      "source": "runs/paper_data/eval/rtdetr_summary.json",
+      "n": 100,
+      "mean_daylight_drop": -0.000732284188270571,
+      "max_daylight_drop": 0.0013693571090698242,
+      "n_daylight_drop_over_005": 0,
+      "area_cap_mode": "soft",
+      "n_area_over_030": 43
+    },
+    {
+      "source": "runs/paper_data/eval/yolo11_summary.json",
+      "n": 100,
+      "mean_daylight_drop": -0.0010403917233149252,
+      "max_daylight_drop": 0.004758497079213497,
+      "n_daylight_drop_over_005": 0,
+      "area_cap_mode": "soft",
+      "n_area_over_030": 0
+    },
+    {
+      "source": "runs/paper_data/eval/yolo8_summary.json",
+      "n": 100,
+      "mean_daylight_drop": -0.0011716751257578484,
+      "max_daylight_drop": 0.013419528802235958,
+      "n_daylight_drop_over_005": 0,
+      "area_cap_mode": "soft",
+      "n_area_over_030": 0
+    }
+  ],
+  "physical_additional": [
+    {
+      "detector": "yolo8",
+      "night_clean_uv_on_mean_over_020_contexts": 25,
+      "night_spray_mean_at_most_020_with_clean_above": 14,
+      "total_contexts": 25,
+      "daylight_off_paint_minus_clean": 0.002457801178097796,
+      "daylight_off_spray_minus_clean": -0.02721718231836945
+    },
+    {
+      "detector": "yolo11",
+      "night_clean_uv_on_mean_over_020_contexts": 21,
+      "night_spray_mean_at_most_020_with_clean_above": 16,
+      "total_contexts": 25,
+      "daylight_off_paint_minus_clean": -0.003913094724217969,
+      "daylight_off_spray_minus_clean": -0.027855359390378198
+    },
+    {
+      "detector": "fasterrcnn_v2",
+      "night_clean_uv_on_mean_over_020_contexts": 25,
+      "night_spray_mean_at_most_020_with_clean_above": 3,
+      "total_contexts": 25,
+      "daylight_off_paint_minus_clean": -0.00025521834691355494,
+      "daylight_off_spray_minus_clean": -0.0002308249473570445
+    },
+    {
+      "detector": "fcos",
+      "night_clean_uv_on_mean_over_020_contexts": 25,
+      "night_spray_mean_at_most_020_with_clean_above": 2,
+      "total_contexts": 25,
+      "daylight_off_paint_minus_clean": 0.0028192305564880282,
+      "daylight_off_spray_minus_clean": -0.019050617218017374
+    },
+    {
+      "detector": "retinanet_v2",
+      "night_clean_uv_on_mean_over_020_contexts": 25,
+      "night_spray_mean_at_most_020_with_clean_above": 7,
+      "total_contexts": 25,
+      "daylight_off_paint_minus_clean": 0.001798077424367328,
+      "daylight_off_spray_minus_clean": -0.003969635168711294
+    },
+    {
+      "detector": "rtdetr",
+      "night_clean_uv_on_mean_over_020_contexts": 25,
+      "night_spray_mean_at_most_020_with_clean_above": 0,
+      "total_contexts": 25,
+      "daylight_off_paint_minus_clean": -0.004199522336324035,
+      "daylight_off_spray_minus_clean": -0.004343236287434937
+    }
+  ],
+  "baseline_area": [
+    {
+      "detector": "fasterrcnn_v2",
+      "dirp_area": 0.34298642533936646,
+      "random_mean_area": 0.9853393665158371,
+      "area_reduction_percent": 65.19103600293901,
+      "random_trial_records": 250,
+      "unique_trial_seed_identifiers": 54
+    },
+    {
+      "detector": "fcos",
+      "dirp_area": 0.4542986425339367,
+      "random_mean_area": 0.9078371040723983,
+      "area_reduction_percent": 49.958132301925914,
+      "random_trial_records": 250,
+      "unique_trial_seed_identifiers": 54
+    },
+    {
+      "detector": "retinanet_v2",
+      "dirp_area": 0.22714932126696832,
+      "random_mean_area": 0.540289592760181,
+      "area_reduction_percent": 57.95785735821245,
+      "random_trial_records": 250,
+      "unique_trial_seed_identifiers": 54
+    },
+    {
+      "detector": "rtdetr",
+      "dirp_area": 0.2886877828054299,
+      "random_mean_area": 0.8952398190045249,
+      "area_reduction_percent": 67.75302252234037,
+      "random_trial_records": 250,
+      "unique_trial_seed_identifiers": 54
+    },
+    {
+      "detector": "yolo11",
+      "dirp_area": 0.1429864253393665,
+      "random_mean_area": 0.4014298642533937,
+      "area_reduction_percent": 64.38072050137518,
+      "random_trial_records": 250,
+      "unique_trial_seed_identifiers": 54
+    },
+    {
+      "detector": "yolo8",
+      "dirp_area": 0.16108597285067874,
+      "random_mean_area": 0.42072398190045246,
+      "area_reduction_percent": 61.71219617121962,
+      "random_trial_records": 250,
+      "unique_trial_seed_identifiers": 54
+    }
+  ],
+  "color_macro_average": [
+    {
+      "color": "YellowGlow",
+      "n": 2250,
+      "mean_drop": 0.38762824133568335
+    },
+    {
+      "color": "OrangeGlow",
+      "n": 2250,
+      "mean_drop": 0.35956915790703564
+    },
+    {
+      "color": "WhiteGlow",
+      "n": 2250,
+      "mean_drop": 0.29417775027619475
+    },
+    {
+      "color": "GreenGlow",
+      "n": 2250,
+      "mean_drop": 0.28566310171220044
+    },
+    {
+      "color": "BlueGlow",
+      "n": 2250,
+      "mean_drop": 0.257762500611941
+    },
+    {
+      "color": "RedGlow",
+      "n": 2250,
+      "mean_drop": 0.17776636979646154
+    }
+  ],
+  "best_single_color_by_detector": {
+    "yolo8": "WhiteGlow",
+    "fcos_resnet50_fpn": "YellowGlow",
+    "retinanet_resnet50_fpn_v2": "YellowGlow",
+    "yolo11": "YellowGlow",
+    "rtdetr": "YellowGlow",
+    "fasterrcnn_resnet50_fpn_v2": "OrangeGlow"
+  },
+  "source_sha256": {
+    "runs/area_sweep.ndjson": "7fb57f572896805c238f3edaa74ee4ddfc5930e58a0ce4d8b59e7179a06e2860",
+    "runs/paper_data/compare/fasterrcnn_v2_N5_seed1000/compare_summary.json": "070d2a4d7a43e9c7dca532229f667a62a7f6f94c5b9674cc38d8e1c16c865b6a",
+    "runs/paper_data/compare/fasterrcnn_v2_N5_seed1000/random/random_seed1000_20260226_171124/summary.json": "f106dd8b59a7776303cb75551d4f0a442c06041b744330f84600ecb778ba23b7",
+    "runs/paper_data/compare/fasterrcnn_v2_N5_seed1000/random/random_seed1001_20260226_192136/summary.json": "a75bf4a38d3d8816e5974d7b63e223fb603494785941f7c042bacada33de6431",
+    "runs/paper_data/compare/fasterrcnn_v2_N5_seed1000/random/random_seed1002_20260226_220120/summary.json": "19aabc1dc3e47b1a98a62c81a74f85daa40e0816a24316f343b7d4ae54f7d193",
+    "runs/paper_data/compare/fasterrcnn_v2_N5_seed1000/random/random_seed1003_20260227_003856/summary.json": "8db67fc9e768473965f913864935651ed9e00d94ea6f65bc680b6f179d72b114",
+    "runs/paper_data/compare/fasterrcnn_v2_N5_seed1000/random/random_seed1004_20260227_031203/summary.json": "3fe845a4324e5213ff478f6466cb1a0efe5cc983a386200ab103dee44d69ddd9",
+    "runs/paper_data/compare/fcos_N5_seed1000/compare_summary.json": "081690c2c2028afdbb94cae4bfdae4fbb4ac25adb2de0bd78e4fee8b125e796b",
+    "runs/paper_data/compare/fcos_N5_seed1000/random/random_seed1000_20260225_182807/summary.json": "21a6f2c3dc540aeefa00f1abcbc5a6f6708be70545e1962acdcc5113ad5472b1",
+    "runs/paper_data/compare/fcos_N5_seed1000/random/random_seed1001_20260225_193911/summary.json": "b5391eb1424f9be498f81b6829fad883d5d820bae80366a43153c4ea93ef78d9",
+    "runs/paper_data/compare/fcos_N5_seed1000/random/random_seed1002_20260225_211907/summary.json": "281b568c80613e1565252c1e21227769a6d5a9091af4529a281da186709d5685",
+    "runs/paper_data/compare/fcos_N5_seed1000/random/random_seed1003_20260225_232521/summary.json": "349cee6d19cedae0a5f4e9831ac831396704e4ca6c6854d8c6e7bd5fa9d00190",
+    "runs/paper_data/compare/fcos_N5_seed1000/random/random_seed1004_20260226_010907/summary.json": "72df0eedc01264acb233012e14b3054585f594bd29873908d6ecc3fe3dfc3124",
+    "runs/paper_data/compare/retinanet_v2_N5_seed1000/compare_summary.json": "f543ef3548f8e7af43a9c3cfe96a8a044022b84830854560af33d9fb6b74bd9b",
+    "runs/paper_data/compare/retinanet_v2_N5_seed1000/random/random_seed1000_20260226_042636/summary.json": "de4d1a4c7fb48b9c718108d21f8bbebed88b7ee0b455642834787b54d9ce8942",
+    "runs/paper_data/compare/retinanet_v2_N5_seed1000/random/random_seed1001_20260226_075359/summary.json": "c4b469784840b88fe7f85afdc0e81ed82327c3f3d3972b3a7cda43f4fa512cf4",
+    "runs/paper_data/compare/retinanet_v2_N5_seed1000/random/random_seed1002_20260226_113011/summary.json": "cf32539964aef7661db29c7699a6ce0930583e019d07d831eac93f5cb3ec1e8d",
+    "runs/paper_data/compare/retinanet_v2_N5_seed1000/random/random_seed1003_20260226_123244/summary.json": "deb444b2e6797c619cab772de4a0dae82fa4d3db8123402764613958d7bf4b38",
+    "runs/paper_data/compare/retinanet_v2_N5_seed1000/random/random_seed1004_20260226_132150/summary.json": "9d8cbe64106aa8d95da77e52b277f168eb23f19937e621328aff283bfe0699ab",
+    "runs/paper_data/compare/rtdetr_N5_seed1000/compare_summary.json": "344c5d1c90034432edf477d424c67b4a772aebbb554d8b3a28a6e102ecc94a03",
+    "runs/paper_data/compare/rtdetr_N5_seed1000/random/random_seed1000_20260227_051435/summary.json": "dd1538e561fcb3a8e4dd34a3b36e1ca48998ce6021b949dcfc34a28718a353ce",
+    "runs/paper_data/compare/rtdetr_N5_seed1000/random/random_seed1001_20260227_064423/summary.json": "66df9c6f97115f950221e6036ad2cc502adbbfe2dc7fd3979d2335b949c3a65d",
+    "runs/paper_data/compare/rtdetr_N5_seed1000/random/random_seed1002_20260227_082823/summary.json": "fcea47d85c7794d3c5300161240d0d64c39084fd40d9dbfa1f13076c1637a80d",
+    "runs/paper_data/compare/rtdetr_N5_seed1000/random/random_seed1003_20260227_101449/summary.json": "fa4ae82b71e1db61fc38d1c1eacfe4e0f38c6e9ca6b3dd22bf1c5285dee8f494",
+    "runs/paper_data/compare/rtdetr_N5_seed1000/random/random_seed1004_20260227_120154/summary.json": "85e4b0b27e8ff5bdcca6062e46746b3fb5936d4e5e44b00a82bfeadac5632556",
+    "runs/paper_data/compare/yolo11_N5_seed1000/compare_summary.json": "0fa8da317b85f7efae33ec4dd6e217e207e78c49b2471950ae99aad551ebb7a1",
+    "runs/paper_data/compare/yolo11_N5_seed1000/random/random_seed1000_20260226_194345/summary.json": "7eafcfb9845883463efc097b66b3456823b663768d31d1f061c3e3b30600dbf1",
+    "runs/paper_data/compare/yolo11_N5_seed1000/random/random_seed1001_20260226_201705/summary.json": "1e8c7be80ee17ac675009d5385d8dca855de0ed64f25e9a04c075e71cd24367d",
+    "runs/paper_data/compare/yolo11_N5_seed1000/random/random_seed1002_20260226_211354/summary.json": "b09569755e4a38643ef790db3d1a43c03dadcdb3185d552388ad4e309094ad4b",
+    "runs/paper_data/compare/yolo11_N5_seed1000/random/random_seed1003_20260226_220504/summary.json": "5aea85eb611d2e4a0d4caf6f1b1c89b2f5c4fc52fb4c6da02c2e7a6a8cbe64be",
+    "runs/paper_data/compare/yolo11_N5_seed1000/random/random_seed1004_20260226_225450/summary.json": "6e1b9279cad152de3f3bfb581edf090832960364fc67d2cd6032285979b9d9a8",
+    "runs/paper_data/compare/yolo8_N5_seed1000/compare_summary.json": "bf3b7003fbc62d2af6b30ae29d5cfc515923427f95d5d197709fc3d8648a762c",
+    "runs/paper_data/compare/yolo8_N5_seed1000/random/random_seed1000_20260225_130629/summary.json": "c7e4b50dd1e4d5d28a15dd66e02e2bfe65f967878d4f25151d6030343bd68401",
+    "runs/paper_data/compare/yolo8_N5_seed1000/random/random_seed1001_20260225_132901/summary.json": "57a06edb7b63d3d673d2956b607e3edbc8c884d28ac1489f2a5034b7bceaa900",
+    "runs/paper_data/compare/yolo8_N5_seed1000/random/random_seed1002_20260225_135456/summary.json": "c8c8307603ba962de941c206450deb57cbc445fbce2fadb2868ef66f434f4f7b",
+    "runs/paper_data/compare/yolo8_N5_seed1000/random/random_seed1003_20260225_143259/summary.json": "badbefa5da0756e4d7caf0288241ef2809809aea5e8bfa8608244763a402fda0",
+    "runs/paper_data/compare/yolo8_N5_seed1000/random/random_seed1004_20260225_150534/summary.json": "bc15af59b272ed453fd23cc8cfd884ffef0ea5030b534eff89d396e82eb59cde",
+    "runs/paper_data/eval/fasterrcnn_summary.json": "eabe9b7febdb0002940617ef84291fff9009eb3c6906207f12a0b81c9a7528fb",
+    "runs/paper_data/eval/fcos_summary.json": "dd75371f3be608fc07217a71b5c52bbdb6e28ee21d67bb61f4c4df6a2db720ec",
+    "runs/paper_data/eval/retinanet_summary.json": "430a6a2c17e250b3d7e345782b6527ac494970ad95b31462c73862f328a57522",
+    "runs/paper_data/eval/rtdetr_summary.json": "417ca4b1c446e5873e43c716d99db8fedc31daf1865591d14f79e509532d8b8d",
+    "runs/paper_data/eval/yolo11_summary.json": "25eeb32ed1bb86a7098a5933c13cd93e8b5ba29eb4940e409b37e11146ea9e92",
+    "runs/paper_data/eval/yolo8_summary.json": "7746dc8e87febd7a258f9281a1f3dddae59d9613007d890fdc842dacac9a570f",
+    "runs/physical_images/fasterrcnn_v2/predictions.jsonl": "7ac85d102b76844b6c8e4d127db6eeda6a380e103a5598342110860305fef9ad",
+    "runs/physical_images/fcos/predictions.jsonl": "6405b90dea7f156e3824d94ee7ec24c7ac802e7e7a4ba9133e1faa433b3bf566",
+    "runs/physical_images/retinanet_v2/predictions.jsonl": "47acea7d2395c3eda4f1ae2bb3cd94dc106ef4a0c1808b63b8a2bd71b32ce64a",
+    "runs/physical_images/rtdetr/predictions.jsonl": "6275a524ce9edc568febc93ae5385328100029c67771f30bce5f742305628112",
+    "runs/physical_images/yolo11/predictions.jsonl": "9f56fcdffbbe912add16ecba032683bcaba160539436716a15614517ebe0e9cb",
+    "runs/physical_images/yolo8/predictions.jsonl": "ea4013d1e77d27c13e8105db1ccd626f8202337d74f38dc58e8d351835bf30f0"
+  }
+}

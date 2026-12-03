@@ -1,0 +1,45 @@
+% Additional packages; typography and page geometry are set by cvpr.sty.
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{makecell}
+\usepackage{longtable}
+\usepackage{iftex}
+\usepackage{dblfloatfix}
+\usepackage{placeins}
+\ifPDFTeX
+  \usepackage[accsupp]{axessibility}
+\fi
+\newcommand{\ce}[1]{[{\textcolor{red}{#1}}]}
+\newcommand{\ja}[1]{\textcolor{red}{#1}}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\def\confName{CVPR}
+\def\confYear{2027}
+
+% Layout only: keep float spacing natural and permit balanced float pages.
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\renewcommand{\ce}[1]{[\textcolor{red}{#1}]}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
+% Do not vertically distribute floats across otherwise empty float pages.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt plus 2pt minus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpsep}{10pt plus 2pt minus 2pt}
+\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother

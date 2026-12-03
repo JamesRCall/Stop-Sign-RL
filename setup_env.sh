@@ -18,6 +18,9 @@ else
   exit 1
 fi
 
+# The unified dependency list includes Shapely 2.2, which requires Python 3.11.
+"${PYTHON}" -c 'import sys; sys.exit("Python 3.11+ is required; set PYTHON_BIN to a suitable interpreter.") if sys.version_info < (3, 11) else None'
+
 if [[ ! -d "${VENV_DIR}" ]]; then
   "${PYTHON}" -m venv "${VENV_DIR}"
 fi

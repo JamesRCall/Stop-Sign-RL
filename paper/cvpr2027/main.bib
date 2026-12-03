@@ -1,0 +1,740 @@
+% ============================
+% ECCV bib macros (kept)
+% Source: your template :contentReference[oaicite:2]{index=2}
+% ============================
+
+% Long form of conference & journal abbreviations -- especially for camera ready
+@String(PAMI  = {IEEE Trans. Pattern Anal. Mach. Intell.})
+@String(IJCV  = {Int. J. Comput. Vis.})
+@String(CVPR  = {IEEE Conf. Comput. Vis. Pattern Recog.})
+@String(ICCV  = {Int. Conf. Comput. Vis.})
+@String(ECCV  = {Eur. Conf. Comput. Vis.})
+@String(NeurIPS = {Adv. Neural Inform. Process. Syst.})
+@String(ICML  = {Int. Conf. Mach. Learn.})
+@String(ICLR  = {Int. Conf. Learn. Represent.})
+@String(ACCV  = {Asian Conf. Comput. Vis.})
+@String(BMVC  = {Brit. Mach. Vis. Conf.})
+@String(CVPRW = {IEEE Conf. Comput. Vis. Pattern Recog. Worksh.})
+@String(AAAI  = {AAAI})
+@String(IJCAI = {IJCAI})
+@String(ICIP  = {IEEE Int. Conf. Image Process.})
+@String(ICPR  = {Int. Conf. Pattern Recog.})
+@String(ICASSP= {ICASSP})
+@String(ICME  = {Int. Conf. Multimedia and Expo})
+@String(JMLR  = {J. Mach. Learn. Res.})
+@String(TMLR  = {Trans. Mach. Learn Res.})
+@String(TOG   = {ACM Trans. Graph.})
+@String(TIP   = {IEEE Trans. Image Process.})
+@String(TVCG  = {IEEE Trans. Vis. Comput. Graph.})
+@String(TCSVT = {IEEE Trans. Circuit Syst. Video Technol.})
+@String(TMM   = {IEEE Trans. Multimedia})
+@String(ACMMM = {ACM Int. Conf. Multimedia})
+@String(PR    = {Pattern Recognition})
+
+@String(MNI   = {Nature Mach. Intell.})
+@String(SPL   = {IEEE Sign. Process. Letters})
+@String(VR    = {Vis. Res.})
+@String(JOV   = {J. Vis.})
+@String(TVC   = {The Vis. Comput.})
+@String(JCST  = {J. Comput. Sci. Tech.})
+@String(CGF   = {Comput. Graph. Forum})
+@String(CVM   = {Computational Visual Media})
+
+% ------------------------------------------------------------
+% Short form of conference & journal abbreviations -- submission
+% NOTE: These re-define the SAME strings above, which can override.
+% Keep macros, but comment out this block to avoid conflicts.
+% If you want short-form, uncomment this block and comment out the long-form block above.
+% ------------------------------------------------------------
+% @String(PAMI  = {IEEE TPAMI})
+% @String(IJCV  = {IJCV})
+% @String(CVPR  = {CVPR})
+% @String(ICCV  = {ICCV})
+% @String(ECCV  = {ECCV})
+% @String(NeurIPS = {NeurIPS})
+% @String(ICML  = {ICML})
+% @String(ICLR  = {ICLR})
+% @String(ACCV  = {ACCV})
+% @String(BMVC  = {BMVC})
+% @String(CVPRW = {CVPRW})
+% @String(AAAI  = {AAAI})
+% @String(IJCAI = {IJCAI})
+% @String(ICIP  = {ICIP})
+% @String(ICPR  = {ICPR})
+% @String(ICASSP= {ICASSP})
+% @String(ICME  = {ICME})
+% @String(JMLR  = {JMLR})
+% @String(TMLR  = {TMLR})
+% @String(TOG   = {ACM TOG})
+% @String(TIP   = {IEEE TIP})
+% @String(TVCG  = {IEEE TVCG})
+% @String(TCSVT = {IEEE TCSVT})
+% @String(TMM   = {IEEE TMM})
+% @String(ACMMM = {ACM MM})
+% @String(PR    = {PR})
+
+% ============================
+% Template examples (optional)
+% Kept from your file, harmless if unused
+% ============================
+
+@misc{Anonymous24,
+  author = {Anonymous},
+  title = {The frobnicatable foo filter},
+  note = {{ECCV} submission ID 00324, supplied as supplemental material {\tt 00324.pdf}},
+  year = {2024}
+}
+
+@misc{Anonymous24b,
+  author = {Anonymous},
+  title = {Frobnication tutorial},
+  note = {Supplied as supplemental material {\tt tr.pdf}},
+  year = {2024}
+}
+
+@article{Alpher02,
+  author = {FirstName Alpher},
+  title = {Frobnication},
+  journal = PAMI,
+  volume = {12},
+  number = {1},
+  pages = {234--778},
+  year = {2002}
+}
+
+@article{Alpher03,
+  author = {FirstName Alpher and FirstName Fotheringham-Smythe},
+  title = {Frobnication revisited},
+  journal = {Journal of Foo},
+  volume = {13},
+  number = {1},
+  pages = {234--778},
+  year = {2003}
+}
+
+@article{Alpher04,
+  author = {FirstName Alpher and FirstName Fotheringham-Smythe and FirstName Gamow},
+  title = {Can a machine frobnicate?},
+  journal = {Journal of Foo},
+  volume = {14},
+  number = {1},
+  pages = {234--778},
+  year = {2004}
+}
+
+@inproceedings{Alpher05,
+  author = {FirstName Alpher and FirstName Gamow},
+  title = {Can a computer frobnicate?},
+  booktitle = CVPR,
+  pages = {234--778},
+  year = {2005}
+}
+
+@book{ECCV2022,
+  editor = {Shai Avidan and Gabriel Brostow and Moustapha Ciss{\'e} and Giovanni Maria Farinella and Tal Hassner},
+  title = {Computer Vision -- ECCV 2022},
+  year = {2022},
+  publisher = {Springer},
+  doi = {10.1007/978-3-031-19769-7}
+}
+
+% ============================
+% Merged references
+% Sources: your bib + related_work.bib :contentReference[oaicite:3]{index=3} :contentReference[oaicite:4]{index=4}
+% Cleaned: duplicates removed, broken brace fixed, keys standardized
+% ============================
+
+% ---- RL / tooling ----
+
+@article{raffin2021sb3,
+  author  = {Raffin, Antonin and Hill, Ashley and Gleave, Adam and
+             Kanervisto, Anssi and Ernestus, Maximilian and Dormann, Noah},
+  title   = {Stable-Baselines3: Reliable Reinforcement Learning Implementations},
+  journal = {Journal of Machine Learning Research},
+  volume  = {22},
+  number  = {268},
+  pages   = {1--8},
+  year    = {2021}
+}
+
+
+@software{yolov8_ultralytics,
+  author  = {Jocher, Glenn and Chaurasia, Ayush and Qiu, Jing},
+  title   = {Ultralytics YOLOv8},
+  version = {8.0.0},
+  year    = {2023},
+  url     = {https://github.com/ultralytics/ultralytics}
+}
+
+% ---- Traffic sign / driving datasets & perception context ----
+
+@article{mogelmose2012tits_survey,
+  title   = {Vision-based Traffic Sign Detection and Analysis for Intelligent Driver Assistance Systems: Perspectives and Survey},
+  author  = {M{\o}gelmose, Andreas and Trivedi, Mohan M. and Moeslund, Thomas B.},
+  journal = {IEEE Transactions on Intelligent Transportation Systems},
+  volume  = {13},
+  number  = {4},
+  pages   = {1484--1497},
+  year    = {2012},
+  doi     = {10.1109/TITS.2012.2209421}
+}
+
+@article{stallkamp2012manvcomputer,
+  title   = {Man vs. computer: Benchmarking machine learning algorithms for traffic sign recognition},
+  author  = {Stallkamp, Johannes and Schlipsing, Marc and Salmen, Jan and Igel, Christian},
+  journal = {Neural Networks},
+  volume  = {32},
+  pages   = {323--332},
+  year    = {2012},
+  doi     = {10.1016/j.neunet.2012.02.016}
+}
+
+@inproceedings{houben2013gtsdb,
+  title     = {Detection of Traffic Signs in Real-World Images: The {G}erman {T}raffic {S}ign {D}etection {B}enchmark},
+  author    = {Houben, Sebastian and Stallkamp, Johannes and Salmen, Jan and Schlipsing, Marc and Igel, Christian},
+  booktitle = {International Joint Conference on Neural Networks (IJCNN)},
+  pages     = {715--722},
+  year      = {2013},
+  doi       = {10.1109/IJCNN.2013.6706807}
+}
+
+
+
+@inproceedings{ertler2020mapillary,
+  title     = {The Mapillary Traffic Sign Dataset for Detection and Classification on a Global Scale},
+  author    = {Ertler, Christian and Mislej, Jerneja and Ollmann, Tobias and Porzi, Lorenzo and Neuhold, Gerhard and Kuang, Yubin},
+  booktitle = {Computer Vision -- ECCV 2020},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12368},
+  pages     = {68--84},
+  publisher = {Springer},
+  year      = {2020},
+  doi       = {10.1007/978-3-030-58592-1_5}
+}
+
+@inproceedings{yu2020bdd100k,
+  author    = {Yu, Fisher and Chen, Haofeng and Wang, Xin and
+               Xian, Wenqi and Chen, Yingying and Liu, Fangchen
+               and Madhavan, Vashisht and Darrell, Trevor},
+  title     = {BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  pages     = {2636--2645},
+  year      = {2020}
+}
+
+@inproceedings{geiger2012kitti,
+  author    = {Geiger, Andreas and Lenz, Philip and Urtasun, Raquel},
+  title     = {Are We Ready for Autonomous Driving? The KITTI Vision Benchmark Suite},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition},
+  pages     = {3354--3361},
+  year      = {2012}
+}
+
+@inproceedings{redmon2016yolo,
+  author    = {Redmon, Joseph and Divvala, Santosh and Girshick, Ross and Farhadi, Ali},
+  title     = {You Only Look Once: Unified, Real-Time Object Detection},
+  booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition},
+  year      = {2016}
+}
+
+% ---- Foundational physical / patch attacks ----
+
+@inproceedings{kurakin2017physical,
+  title     = {Adversarial examples in the physical world},
+  author    = {Kurakin, Alexey and Goodfellow, Ian and Bengio, Samy},
+  booktitle = {ICLR Workshop},
+  year      = {2017}
+}
+
+@inproceedings{athalye2018synthesizing,
+  title     = {Synthesizing Robust Adversarial Examples},
+  author    = {Athalye, Anish and Engstrom, Logan and Ilyas, Andrew and Kwok, Kevin},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {80},
+  pages     = {284--293},
+  year      = {2018},
+  publisher = {PMLR}
+}
+
+@article{brown2017adversarial,
+  author  = {Brown, Tom B. and Man{\'e}, Dandelion and Roy, Aurko
+             and Abadi, Mart{\'\i}n and Gilmer, Justin},
+  title   = {Adversarial Patch},
+  journal = {arXiv preprint arXiv:1712.09665},
+  year    = {2017}
+}
+
+@inproceedings{eykholt2018robust,
+  title     = {Robust Physical-World Attacks on Deep Learning Visual Classification},
+  author    = {Eykholt, Kevin and Evtimov, Ivan and Fernandes, Earlence and Li, Bo and Rahmati, Amir and Xiao, Chaowei and Prakash, Atul and Kohno, Tadayoshi and Song, Dawn},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2018}
+}
+
+@misc{liu2018dpatch,
+  title        = {DPatch: An Adversarial Patch Attack on Object Detectors},
+  author       = {Liu, Xin and Yang, Huanrui and Liu, Ziwei and Song, Linghao and Li, Hai and Chen, Yiran},
+  howpublished = {arXiv preprint arXiv:1806.02299},
+  year         = {2018},
+  doi          = {10.48550/ARXIV.1806.02299}
+}
+
+@inproceedings{chen2018shapeshifter,
+  author    = {Chen, Shang-Tse and Cornelius, Cory and Martin, Jason and Chau, Duen Horng},
+  title     = {ShapeShifter: Robust Physical Adversarial Attack on Faster R-CNN Object Detector},
+  booktitle = {European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases},
+  year      = {2018}
+}
+
+% ---- Papers already in your PDF\textquoteright{}s related work set ----
+
+@inproceedings{wang2023rfla,
+  author    = {Wang, Donghua and Yao, Wen and Jiang, Tingsong and Li, Chao and Chen, Xiaoqian},
+  title     = {RFLA: A Stealthy Reflected Light Adversarial Attack in the Physical World},
+  booktitle = ICCV,
+  year      = {2023},
+  pages     = {4455--4465}
+}
+
+@inproceedings{chen2022shape,
+  author    = {Chen, Zhaoyu and Li, Bo and Wu, Shuang and Xu, Jianghe and Ding, Shouhong and Zhang, Wenqiang},
+  title     = {Shape Matters: Deformable Patch Attack},
+  booktitle = {Computer Vision -- ECCV 2022},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {13664},
+  pages     = {529--548},
+  year      = {2022},
+  doi       = {10.1007/978-3-031-19772-7_31},
+}
+
+@inproceedings{long2024papmot,
+  author    = {Long, Jiahuan and Jiang, Tingsong and Yao, Wen and Jia, Shuai and Zhang, Weijia and Zhou, Weien and Ma, Chao and Chen, Xiaoqian},
+  title     = {PapMOT: Exploring Adversarial Patch Attack against Multiple Object Tracking},
+  booktitle = {Computer Vision -- ECCV 2024},
+  series    = {Lecture Notes in Computer Science},
+  year      = {2024}
+}
+
+@inproceedings{cheng2024fulldistance,
+  title     = {Full-Distance Evasion of Pedestrian Detectors in the Physical World},
+  author    = {Cheng, Zhi and Hu, Zhanhao and Liu, Yuqiu and Li, Jianmin and Su, Hang and Hu, Xiaolin},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2024}
+}
+
+@article{guesmi2024dap,
+  author  = {Guesmi, Amira and Ding, Ruitian and Hanif, Muhammad Abdullah and Alouani, Ihsen and Shafique, Muhammad},
+  title   = {DAP: A Dynamic Adversarial Patch for Evading Person Detectors},
+  journal = {arXiv preprint arXiv:2305.11618},
+  year    = {2023}
+}
+
+@inproceedings{liu2025projattacker,
+    author    = {Liu, Yuanwei and Wei, Hui and Jia, Chengyu and Xiao, Ruqi and Ruan, Weijian and Wei, Xingxing and Zhou, Joey Tianyi and Wang, Zheng},
+  title     = {ProjAttacker: A Configurable Physical Adversarial Attack for Face Recognition via Projector},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  month     = {June},
+  year      = {2025},
+  pages     = {21248--21257}
+}
+@inproceedings{mohajeransari2025shadows,
+  title     = {Attention-Aware Temporal Adversarial Shadows on Traffic Sign Sequences},
+  author    = {MohajerAnsari, Pedram and Salarpour, Amir and Fernandez, David and Kokenoz, Cigdem and Li, Bing and Pes{\'e}, Mert D.},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops},
+  year      = {2025},
+  pages     = {3630--3638}
+}
+
+@inproceedings{zhang2022raw,
+  title     = {All You Need Is RAW: Defending Against Adversarial Attacks with Camera Image Pipelines},
+  author    = {Zhang, Y. and others},
+  booktitle = {Computer Vision -- ECCV 2022},
+  year      = {2022}
+}
+
+% ---- Illumination / optics / projector / ISP-aware ----
+
+@misc{hu2022advcp,
+  title        = {Adversarial Color Projection: A Projector-based Physical Attack to DNNs},
+  author       = {Hu, Chengyin and Shi, Weiwen and Tian, Ling},
+  howpublished = {arXiv preprint arXiv:2209.09652},
+  year         = {2022},
+  doi          = {10.48550/ARXIV.2209.09652}
+}
+
+@inproceedings{sayles2021rollingshutter,
+  title     = {Invisible Perturbations: Physical Adversarial Examples Exploiting the Rolling Shutter Effect},
+  author    = {Sayles, Athena and Hooda, Ashish and Gupta, Mohit and Chatterjee, Rahul and Fernandes, Earlence},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2021},
+  pages     = {14666--14675}
+}
+
+@inproceedings{guo2024ghoststripe,
+  title     = {Invisible Optical Adversarial Stripes on Traffic Sign against Autonomous Vehicles},
+  author    = {Guo, Dongfang and Wu, Yuting and Dai, Yimin and Zhou, Pengfei and Lou, Xin and Tan, Rui},
+  booktitle = {Proceedings of the 22nd Annual International Conference on Mobile Systems, Applications and Services (MobiSys)},
+  year      = {2024},
+  pages     = {534--546},
+  doi       = {10.1145/3643832.3661854}
+}
+
+@inproceedings{zhu2023tpatch,
+  title     = {{TPatch}: A Triggered Physical Adversarial Patch},
+  author    = {Zhu, Wenjun and Ji, Xiaoyu and Cheng, Yushi and Zhang, Shibo and Xu, Wenyuan},
+  booktitle = {32nd USENIX Security Symposium (USENIX Security 23)},
+  year      = {2023},
+  pages     = {661--678}
+}
+
+% ---- Defenses / diffusion / certification ----
+
+@inproceedings{kang2024diffender,
+  title     = {DIFFender: Diffusion-Based Adversarial Defense Against Patch Attacks},
+  author    = {Kang, Caixin and others},
+  booktitle = {Computer Vision -- ECCV 2024},
+  year      = {2024},
+  doi       = {10.1007/978-3-031-72943-0_8}
+}
+
+@inproceedings{song2024mimicdiffusion,
+  title     = {MimicDiffusion: Purifying Adversarial Perturbation via Mimicking Clean Diffusion Model},
+  author    = {Song, Kaiyu and others},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2024}
+}
+
+@inproceedings{zhang2024causaldiff,
+  title     = {CausalDiff: Causality-Inspired Disentanglement via Diffusion Model for Adversarial Defense},
+  author    = {Zhang, Mingkun and others},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2024}
+}
+
+@inproceedings{li2022vip,
+  title     = {ViP: Unified Certified Detection and Recovery for Patch Attack with Vision Transformers},
+  author    = {Li, Junbo and Zhang, Huan and Xie, Cihang},
+  booktitle = {Computer Vision -- ECCV 2022},
+  year      = {2022}
+}
+
+@inproceedings{jing2024pad,
+  title     = {PAD: Patch-Agnostic Defense against Adversarial Patch Attacks},
+  author    = {Jing, Lihua and others},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2024}
+}
+
+% ---- RL security context ----
+
+@inproceedings{rathbun2024sleepernets,
+  title     = {SleeperNets: Universal Backdoor Poisoning Attacks Against Reinforcement Learning Agents},
+  author    = {Rathbun, Ethan and others},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2024}
+}
+
+@inproceedings{chen2024diffusionpolicy,
+  title     = {Diffusion Policy Attacker: Crafting Adversarial Attacks for Diffusion-based Policies},
+  author    = {Chen, Yipu and others},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2024}
+}
+
+@InProceedings{Ming_2024_CVPR,
+  author = {Ming, Di and Ren, Peng and Wang, Yunlong and Feng, Xin},
+  title = {Transferable Structural Sparse Adversarial Attack Via Exact Group Sparsity Training},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year = {2024},
+  pages = {24696--24705}
+}
+
+@InProceedings{Yang_2025_ICCV,
+  author = {Yang, Wen and Liu, Guodong and Ming, Di},
+  title = {SMP-Attack: Boosting the Transferability of Feature Importance-based Adversarial Attack with Semantics-aware Multi-granularity Patchout},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
+  year = {2025},
+  pages = {4444--4454}
+}
+
+@article{schulman2017ppo,
+  author  = {Schulman, John and Wolski, Filip and Dhariwal, Prafulla and
+             Radford, Alec and Klimov, Oleg},
+  title   = {Proximal Policy Optimization Algorithms},
+  journal = {arXiv preprint arXiv:1707.06347},
+  year    = {2017}
+}
+
+@misc{gymnasium2025,
+  title        = {Gymnasium: A Standard Interface for Reinforcement Learning Environments},
+  author       = {Towers, Mark and Kwiatkowski, Ariel and Terry, Jordan K. and Balis, John U. and Cola, Gianluca and Deleu, Tristan and Goul{\~a}o, Manuel and Kallinteris, Andreas and Krimmel, Markus and KG, Arjun and Perez-Vicente, Rodrigo and Pierr{\'e}, Andrea and Schulhoff, Sander and Tai, Jun Jet and Tan, Hannah Jin Shen and Younis, Omar G.},
+  howpublished = {Zenodo (software record)},
+  year         = {2025},
+  doi          = {10.5281/zenodo.17182529}
+}
+
+@inproceedings{paszke2019pytorch,
+  author    = {Paszke, Adam and Gross, Sam and Massa, Francisco and
+               Lerer, Adam and Bradbury, James and Chanan, Gregory
+               and others},
+  title     = {PyTorch: An Imperative Style, High-Performance Deep Learning Library},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2019}
+}
+
+@inproceedings{wolf2020transformers,
+  title     = {Transformers: State-of-the-Art Natural Language Processing},
+  author    = {Wolf, Thomas and Debut, Lysandre and Sanh, Victor and Chaumond, Julien and Delangue, Clement and Moi, Anthony and Cistac, Pierric and Rault, Tim and Louf, R{\'e}mi and Funtowicz, Morgan and Davison, Joe and Shleifer, Sam and von Platen, Patrick and Ma, Clara and Jernite, Yacine and Plu, Julien and Xu, Canwen and Le Scao, Teven and Gugger, Sylvain and Drame, Mariama and Lhoest, Quentin and Rush, Alexander M.},
+  booktitle = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing: System Demonstrations},
+  pages     = {38--45},
+  year      = {2020},
+  doi       = {10.18653/v1/2020.emnlp-demos.6}
+}
+
+@misc{abadi2016tensorflow,
+  title        = {TensorFlow: Large-Scale Machine Learning on Heterogeneous Distributed Systems},
+  author       = {Abadi, Mart{\'i}n and Agarwal, Ashish and Barham, Paul and Brevdo, Eugene and Chen, Zhifeng and Citro, Craig and Corrado, Greg S. and Davis, Andy and Dean, Jeffrey and Devin, Matthieu and Ghemawat, Sanjay and Goodfellow, Ian and Harp, Andrew and Irving, Geoffrey and Isard, Michael and Jia, Yangqing and Jozefowicz, Rafal and Kaiser, Lukasz and Kudlur, Manjunath and Levenberg, Josh and Mane, Dan and Monga, Rajat and Moore, Sherry and Murray, Derek and Olah, Chris and Schuster, Mike and Shlens, Jonathon and Steiner, Benoit and Sutskever, Ilya and Talwar, Kunal and Tucker, Paul and Vanhoucke, Vincent and Vasudevan, Vijay and Vi{\'e}gas, Fernanda and Vinyals, Oriol and Warden, Pete and Wattenberg, Martin and Wicke, Martin and Yu, Yuan and Zheng, Xiaoqiang},
+  howpublished = {arXiv:1603.04467},
+  year         = {2016},
+  doi          = {10.48550/arXiv.1603.04467}
+}
+
+
+
+
+
+@inproceedings{ren2015fasterrcnn,
+  author    = {Ren, Shaoqing and He, Kaiming and Girshick, Ross and Sun, Jian},
+  title     = {Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2015}
+}
+
+@inproceedings{lin2017focal,
+  author    = {Lin, Tsung-Yi and Goyal, Priya and Girshick, Ross and
+               He, Kaiming and Doll{\'a}r, Piotr},
+  title     = {Focal Loss for Dense Object Detection},
+  booktitle = {Proceedings of the IEEE International Conference on Computer Vision},
+  pages     = {2980--2988},
+  year      = {2017}
+}
+
+@inproceedings{tian2019fcos,
+  author    = {Tian, Zhi and Shen, Chunhua and Chen, Hao and He, Tong},
+  title     = {FCOS: Fully Convolutional One-Stage Object Detection},
+  booktitle = {Proceedings of the IEEE International Conference on Computer Vision},
+  year      = {2019}
+}
+
+@misc{zhao2023rtdetr,
+  title        = {DETRs Beat YOLOs on Real-time Object Detection},
+  author       = {Zhao, Yian and Lv, Wenyu and Xu, Shangliang and Wei, Jinman and Wang, Guanzhong and Dang, Qingqing and Liu, Yi and Chen, Jie},
+  howpublished = {arXiv:2304.08069},
+  year         = {2023},
+  doi          = {10.48550/arXiv.2304.08069}
+}
+
+
+
+% ---------- ECCV 2024 papers used as reporting/structure exemplars ----------
+@inproceedings{lin2024outofbox,
+  title     = {Out-of-Bounding-Box Triggers: A Stealthy Approach to Cheat Object Detectors},
+  author    = {Lin, Tao and Yu, Lijia and Jin, Gaojie and Li, Renjue and Wu, Peng and Zhang, Lijun},
+  booktitle = ECCV,
+  year      = {2024},
+  doi       = {10.1007/978-3-031-72848-8_16}
+}
+
+@misc{lisa_dataset,
+  author       = {M{\o}gelmose, Andreas and Trivedi, Mohan Manubhai and Moeslund, Thomas B.},
+  title        = {LISA Traffic Sign Dataset},
+  howpublished = {Dataset},
+  year         = {2012}
+}
+
+@misc{torchvision_frcnn_v2_doc,
+  author       = {{PyTorch Contributors}},
+  title        = {Torchvision: \texttt{fasterrcnn\_resnet50\_fpn\_v2} Documentation},
+  howpublished = {\url{https://docs.pytorch.org/vision/0.17/models/generated/torchvision.models.detection.fasterrcnn_resnet50_fpn_v2.html}},
+  year         = {2026},
+  note         = {Accessed 2026-02-27}
+}
+
+@misc{torchvision_retinanet_doc,
+  author       = {{PyTorch Contributors}},
+  title        = {Torchvision: RetinaNet ResNet50-FPN V2 Documentation},
+  howpublished = {\url{https://docs.pytorch.org/vision/0.17/models/retinanet_resnet50_fpn_v2.html}},
+  year         = {2026},
+  note         = {Accessed 2026-02-27}
+}
+
+@misc{torchvision_fcos_doc,
+  author       = {{PyTorch Contributors}},
+  title        = {Torchvision: FCOS ResNet50-FPN Documentation},
+  howpublished = {\url{https://docs.pytorch.org/vision/0.17/models/fcos_resnet50_fpn.html}},
+  year         = {2026},
+  note         = {Accessed 2026-02-27}
+}
+% ---------- Detectors ----------
+@misc{ultralytics_yolo_2025,
+  author       = {Jocher, Glenn and Qiu, Jing and Chaurasia, Ayush},
+  title        = {{Ultralytics YOLO (v8.3.104)}},
+  howpublished = {\url{https://doi.org/10.5281/zenodo.15171145}},
+  year         = {2025},
+  note         = {Zenodo release, DOI: 10.5281/zenodo.15171145}
+}
+
+@misc{sb3docs2025,
+  author       = {{Stable-Baselines3 Contributors}},
+  title        = {Stable Baselines3 Documentation},
+  howpublished = {\url{https://stable-baselines3.readthedocs.io/}},
+  year         = {2025},
+  note         = {Accessed 2026-02-06}
+}
+
+@misc{sb3contrib_pypi,
+  author       = {{Stable-Baselines3 Contributors}},
+  title        = {sb3-contrib (Stable Baselines3 Contrib) on PyPI},
+  howpublished = {\url{https://pypi.org/project/sb3-contrib/}},
+  year         = {2025},
+  note         = {Accessed 2026-02-06}
+}
+
+@misc{sb3contrib_maskableppo_doc,
+  author       = {{Stable-Baselines3 Contributors}},
+  title        = {Maskable PPO Documentation (Stable Baselines3 Contrib)},
+  howpublished = {\url{https://sb3-contrib.readthedocs.io/}},
+  year         = {2025},
+  note         = {Accessed 2026-02-06}
+}
+
+@inproceedings{yuan2025fluorescentveil,
+  title     = {The Fluorescent Veil: A Stealthy and Effective Physical Adversarial Patch Against Traffic Sign Recognition},
+  author    = {Yuan, Shuai and Han, Xingshuo and Li, Hongwei and Xu, Guowen and Jiang, Wenbo and Ni, Tao and Zhao, Qingchuan and Fang, Yuguang},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {38},
+  pages     = {98864--98890},
+  year      = {2025},
+  doi       = {10.52202/085713-3303},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2025/hash/8e608f20d2bc14ffe312635285e0125c-Abstract-Conference.html}
+}
+
+@article{tsuruoka2025arp,
+  title   = {Trapped by Their Own Light: Deployable and Stealth Retroreflective Patch Attacks on Traffic Sign Recognition Systems},
+  author  = {Tsuruoka, Go and Sato, Takami and Chen, Qi Alfred and Nomoto, Kazuki and Kobayashi, Ryunosuke and Tanaka, Yuna and Mori, Tatsuya},
+  journal = {arXiv preprint arXiv:2511.10050},
+  year    = {2025},
+  doi     = {10.48550/arXiv.2511.10050},
+  url     = {https://arxiv.org/abs/2511.10050}
+}
+
+@inproceedings{zimmer2026nir,
+  title     = {Targeted Physical Evasion Attacks in the Near-Infrared Domain},
+  author    = {Zimmer, Pascal and Lachnit, Simon and Zielinski, Alexander Jan and Karame, Ghassan},
+  booktitle = {Network and Distributed System Security Symposium (NDSS)},
+  year      = {2026},
+  doi       = {10.14722/ndss.2026.231568},
+  url       = {https://www.ndss-symposium.org/wp-content/uploads/2026-s1568-paper.pdf}
+}
+
+@article{fang2026lima,
+  title   = {{LIMA}: Towards building a non-invasive and stealthy real-world adversarial attack model for traffic sign recognition systems},
+  author  = {Fang, Junbin and Shen, Yixuan and Sun, Yujing and Jiang, Canjian and Jiang, You and Pan, Hezhong and Yiu, Siu-Ming and Jiang, Zoe L.},
+  journal = {Neural Networks},
+  volume  = {197},
+  pages   = {108497},
+  year    = {2026},
+  doi     = {10.1016/j.neunet.2025.108497},
+  url     = {https://www.sciencedirect.com/science/article/pii/S0893608025013784}
+}
+
+@inproceedings{ren2026campi,
+  title     = {{CamPI}: Physical Adversarial Examples through Camera Power Signal Injection},
+  author    = {Ren, Yanze and Lv, Mingyuan and Jiang, Qinhong and Jiang, Yan and Yan, Chen and Ji, Xiaoyu and Xu, Wenyuan},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {6611--6620},
+  year      = {2026},
+  url       = {https://openaccess.thecvf.com/content/CVPR2026/html/Ren_CamPI_Physical_Adversarial_Examples_through_Camera_Power_Signal_Injection_CVPR_2026_paper.html}
+}
+
+@inproceedings{hao2026sapatch,
+  title     = {{SAPatch}: A Reinforcement Learning-based Framework for Spatial Adversarial Patch Attacks},
+  author    = {Hao, Longpeng and Wu, Libing and Zhang, Zhuangzhuang and Feng, Jiaqi and Yi, Li and Bao, Taiyu},
+  booktitle = {International Joint Conference on Neural Networks (IJCNN)},
+  pages     = {1--8},
+  year      = {2026},
+  doi       = {10.1109/IJCNN69854.2026.11729359},
+  url       = {https://ieeexplore.ieee.org/abstract/document/11729359}
+}
+
+@inproceedings{henderson2018rlmatters,
+  title     = {Deep Reinforcement Learning That Matters},
+  author    = {Henderson, Peter and Islam, Riashat and Bachman, Philip and Pineau, Joelle and Precup, Doina and Meger, David},
+  booktitle = {Proceedings of the {AAAI} Conference on Artificial Intelligence},
+  year      = {2018},
+  pages     = {3207--3214},
+  doi       = {10.1609/AAAI.V32I1.11694}
+}
+
+@article{colas2019hitchhiker,
+  title   = {A Hitchhiker's Guide to Statistical Comparisons of Reinforcement Learning Algorithms},
+  author  = {Colas, C{\'e}dric and Sigaud, Olivier and Oudeyer, Pierre-Yves},
+  journal = {arXiv preprint arXiv:1904.06979},
+  year    = {2019}
+}
+
+@inproceedings{szegedy2014intriguing,
+  title={Intriguing properties of neural networks},
+  author={Szegedy, Christian and others},
+  booktitle={ICLR},
+  year={2014}
+}
+
+@inproceedings{goodfellow2015explaining,
+  title={Explaining and harnessing adversarial examples},
+  author={Goodfellow, Ian and Shlens, Jonathon and Szegedy, Christian},
+  booktitle={ICLR},
+  year={2015}
+}
+
+
+@inproceedings{lovisotto2020slap,
+  title={{SLAP}: Improving physical adversarial examples with Short-Lived adversarial perturbations},
+  author={Lovisotto, Giulio and Turner, Henry and Sluganovic, Ivo and Strohmeier, Martin and Martinovic, Ivan},
+  booktitle={30th USENIX Security Symposium (USENIX Security 21)},
+  pages={1865--1882},
+  year={2021}
+}
+
+
+@inproceedings{sato2024invisible,
+  title={Invisible Reflections: Leveraging Infrared Laser Reflections to Target Traffic Sign Perception},
+  author={Sato, Takami and Bhupathiraju, Sri Hrushikesh Varma and Clifford, Michael and Sugawara, Takeshi and Chen, Qi Alfred and Rampazzi, Sara},
+  booktitle={Network and Distributed System Security Symposium (NDSS)},
+  year={2024},
+  doi={10.14722/ndss.2024.241053}
+}
+
+
+@misc{dirp_sign_source,
+  key = {StopSignReplica},
+  year = {n.d.},
+  title = {Stop-sign replica: purchasing source},
+  howpublished = {\url{https://www.amazon.com/dp/B0CM9HQXRC}},
+  note = {Accessed November 15, 2026}
+}
+@misc{dirp_paint_sources,
+  key = {PaintMaterials},
+  year = {n.d.},
+  title = {Candidate paint materials: purchasing sources},
+  howpublished = {GLO Effex: \url{https://www.amazon.com/dp/B0C3X2CCP5}; MizoArt: \url{https://www.amazon.com/dp/B0BCYSH8WT}; L.A. COLORS base: \url{https://www.amazon.com/dp/B0FBXTP3FF}; Wildfire: \url{https://store.wildfirelighting.com/paints/wildfire-invisible-luminescent-paints/invisible-luminescent-paint/}},
+  note = {Sources listed in the experiment material-purchasing sheet; accessed November 15, 2026}
+}
+@misc{dirp_spray_source,
+  year = {n.d.},
+  author = {{ClearNeon}},
+  title = {Aerosol Yellow},
+  howpublished = {\url{https://www.clearneon.com/products/yellow-aerosol}},
+  note = {Accessed November 15, 2026}
+}

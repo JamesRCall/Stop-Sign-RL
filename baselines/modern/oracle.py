@@ -25,6 +25,11 @@ def atomic_json(path: Path, value):
 
 
 class RecordingDetector:
+    """Count returned detector images and retain a bounded recent output log.
+
+    This wraps one search oracle's inference; it is not the full PPO training or
+    experiment-selection ledger. Compare protocols using their complete ledgers.
+    """
     def __init__(self, detector):
         self.detector = detector
         self.records = []
@@ -83,6 +88,12 @@ def evaluate_metrics(c0_day, c0_on, c_day, c_on, area, config):
 
 
 class AttackOracle:
+    """Evaluate mask/content proposals under the modern-adaptation protocol.
+
+    This preserves the historical paper scoring used by these adaptations.
+    Its success/material fields must not be substituted for the newer budgeted
+    oracle's joint, ROI-localized predicates without an explicit protocol change.
+    """
     def __init__(self, env, recorder, *, seed, config, candidate_limit, deadline,
                  folder, progress=None):
         self.env, self.recorder = env, recorder

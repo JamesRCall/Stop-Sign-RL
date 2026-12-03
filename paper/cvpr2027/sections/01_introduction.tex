@@ -1,0 +1,35 @@
+
+Deep neural networks (DNNs) are central to traffic sign recognition (TSR) in autonomous driving perception. However, these models remain vulnerable to adversarial perturbations that manipulate their predictions~\cite{szegedy2014intriguing,goodfellow2015explaining}. Prior work has demonstrated that adversarial patterns physically applied to road signs, such as stickers and printed overlays, can induce incorrect predictions under real-world conditions~\cite{kurakin2017physical,eykholt2018robust}. Brown et al.~\cite{brown2017adversarial} introduced universal adversarial patches capable of inducing incorrect classifications across diverse scenes, while Eykholt et al.~\cite{eykholt2018robust} demonstrated targeted misclassification of physically modified stop signs. These vulnerabilities extend to object detection, as demonstrated by ShapeShifter against region-based detectors~\cite{chen2018shapeshifter} and DPatch against object detection architectures~\cite{liu2018dpatch}.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig1.pdf}
+    \caption{DIRP attack scenario. Black-box RL optimizes a UV-reactive patch using detector outputs without access to model gradients or parameters. The sign remains detectable under daylight illumination, while nighttime UV activation suppresses detection.}
+    \label{fig:attack_scenario}
+    \vspace{-2mm}
+\end{figure}
+
+Despite these advances, many existing physical adversarial patch methods rely on gradient-based optimization and assume white-box access to the target model~\cite{brown2017adversarial,eykholt2018robust,liu2018dpatch}. Black-box optimization eliminates the need for model internals, but learning-based approaches that jointly optimize attack effectiveness and physical constraints remain comparatively underexplored. Reinforcement learning (RL) provides a black-box approach to constructing adversarial patterns.
+%using detector feedback, enabling patch optimization without gradients, surrogate models, or predefined initialization.
+
+In this work, we introduce \textbf{Dual-Illumination Reinforcement Patch (DIRP)}, an illumination-conditioned physical adversarial attack that combines ultraviolet (UV)-reactive materials with black-box RL to suppress TSR. DIRP exploits the dual appearance of UV-reactive fluorescent materials: under normal daylight conditions, the patch largely preserves detector confidence, whereas UV illumination activates the adversarial pattern and reduces detection confidence. This enables selective activation under low-light or nighttime conditions while limiting the impact on daytime detection. Figure~\ref{fig:attack_scenario} illustrates our attack, showing the same physical patch produces different detector responses depending on illumination. Unlike conventional printed patches,
+%that remain visually active under normal lighting, 
+DIRP uses UV activation to control when the adversarial pattern becomes prominent.
+
+We formulate adversarial patch construction as sequential grid-cell selection optimized with masked Proximal Policy Optimization (PPO). Starting from an unmodified sign, the policy searches for detector-sensitive regions using only detector outputs, without detector gradients or parameters. The reward encourages effective UV-induced suppression with minimal painted area while preserving daylight confidence. A multi-objective reward balances UV-activated confidence suppression, daylight confidence preservation, and patch-area efficiency. To improve robustness to physical transformations, we incorporate Expectation over Transformation (EoT)~\cite{athalye2018synthesizing} during optimization, exposing the policy to variations in viewpoint, scale, and illumination. This allows the policy to evaluate candidate patch configurations across multiple viewing conditions rather than optimizing solely for a fixed camera position, encouraging patterns that remain effective under geometric and photometric changes.
+
+We demonstrate strong attack performance across six object detection architectures and evaluate the physical transferability of a YOLOv8-optimized patch without reoptimization. 
+%Detector-specific digital evaluations achieve up to $100\%$ attack success rate (ASR@0.2), while physical experiments demonstrate detector-dependent suppression across multiple architectures. 
+Unlike prior activation-dependent attacks based on projected light (SLAP)~\cite{lovisotto2020slap}, infrared laser perturbations~\cite{sato2024invisible}, or UV-triggered fluorescence~\cite{yuan2025fluorescentveil}, DIRP 
+%combines illumination-dependent materials with RL-based optimization to construct patch layouts from scratch without access to detector gradients. This 
+establishes a new framework for constructing physically realizable, illumination-conditioned adversarial patches without white-box access or surrogate models. 
+
+Our main contributions are:
+\begin{itemize}
+    \item We introduce \textbf{DIRP}, an illumination-conditioned physical adversarial patch that exploits UV-reactive materials to suppress TSR under UV activation while largely preserving daylight detector confidence.
+
+    \item We propose a \textbf{black-box RL framework} that constructs adversarial patches from scratch through sequential spatial optimization using only detector outputs, without gradients, surrogate models, or reference initialization. We formulate illumination-conditioned patch construction as a sequential decision-making problem and learn grid-constrained layouts using masked PPO with detector-output feedback.
+    %To our knowledge, this is the first method to learn a physical adversarial patch for object detection entirely through RL in a black-box setting.
+
+    \item We demonstrate \textbf{cross-architecture transferability and real-world feasibility} across six detectors, achieving up to $100\%$ digital ASR@0.2. A single YOLOv8-optimized physical patch reduces nighttime Spray confidence from 0.513 to 0.133 on YOLOv11 and 0.989 to 0.438 on RetinaNetv2.
+\end{itemize}

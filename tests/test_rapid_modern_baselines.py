@@ -150,6 +150,9 @@ class SyntheticOracle:
 @pytest.mark.parametrize("method", ["FIPatch", "IMPACT"])
 @pytest.mark.parametrize("color_mode", ["rgb", "material"])
 def test_pinned_kernels_respect_external_candidate_cap(method, color_mode):
+    # A populated local source cache must not turn an optional integration test
+    # into a failure in the lightweight, CPU-only unit-test environment.
+    pytest.importorskip("pyswarm", reason="Install requirements.txt for upstream-kernel tests")
     directory = ROOT/"_runs/rapid_baseline_test_upstream"
     if not directory.exists():
         pytest.skip("Run prepare-only once to populate hash-pinned author sources")

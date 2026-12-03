@@ -1,93 +1,67 @@
-"""Cleanup helper for run/output folders (defaults to wiping _runs)."""
+"""Preview/remove disposable caches; research runs are never default targets.
+
+The historical helper defaulted to deleting ``_runs``. That directory contains
+evidence and checkpoint references and must be retained. Only named, top-level
+cache folders/files are accepted by this CLI.
+"""
+from __future__ import annotations
 
 import argparse
-import os
-import shutil
 from pathlib import Path
+import re
+import shutil
+import stat
+from typing import Sequence
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_TARGETS = ('.pytest_cache', '.mypy_cache', '.ruff_cache', '__pycache__')
 
 
-DEFAULT_TARGETS = [
-    "_runs",
-]
+def cache_targets(root: Path, names: Sequence[str]) -> list[Path]:
+    """Validate the full deletion plan, refusing research paths and links.
 
-
-def _dir_stats(path: Path) -> tuple[int, int]:
+    A --yes flag is not permission to erase arbitrary data. Check every target
+    before returning any of them, so an invalid later entry cannot partly apply.
     """
-    Return total bytes and file count for a directory tree.
-
-    Args:
-        path: Directory path.
-
-    Returns:
-        (total_bytes, total_files)
-    """
-    total_bytes = 0
-    total_files = 0
-    for root, _, files in os.walk(path):
-        for name in files:
-            p = Path(root) / name
-            try:
-                total_bytes += p.stat().st_size
-                total_files += 1
-            except OSError:
-                pass
-    return total_bytes, total_files
+    root = root.resolve()
+    targets = []
+    for name in names:
+        if name not in DEFAULT_TARGETS and not re.fullmatch(r'\.pytest_tmp_[A-Za-z0-9_.-]+', name):
+            raise ValueError(f'Not a disposable cache name: {name!r}; research folders are protected')
+        target = root / name
+        attrs = getattr(target.lstat(), 'st_file_attributes', 0) if target.exists() or target.is_symlink() else 0
+        if target.is_symlink() or attrs & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0):
+            raise ValueError(f'Refusing a cache link/junction: {target}')
+        resolved = target.resolve()
+        if resolved.parent != root or resolved == root:
+            raise ValueError(f'Target is not a top-level workspace cache: {target}')
+        if target.exists():
+            targets.append(target)
+    return list(dict.fromkeys(targets))
 
 
-def _human_bytes(n: int) -> str:
-    """
-    Format bytes as a human-readable string.
-
-    Args:
-        n: Byte count.
-
-    Returns:
-        Human-readable size string.
-    """
-    unit = ["B", "KB", "MB", "GB", "TB"]
-    size = float(n)
-    for u in unit:
-        if size < 1024.0:
-            return f"{size:.2f}{u}"
-        size /= 1024.0
-    return f"{size:.2f}PB"
-
-
-def main() -> int:
-    """
-    Parse args and delete selected folders.
-
-    Returns:
-        Exit code.
-    """
-    ap = argparse.ArgumentParser(description="Cleanup run artifacts and large output folders.")
-    ap.add_argument("--yes", action="store_true", help="Actually delete files and folders.")
-    ap.add_argument("--targets", nargs="*", default=DEFAULT_TARGETS, help="Folders to remove.")
-    args = ap.parse_args()
-
-    root = Path.cwd()
-    to_remove = [root / t for t in args.targets]
-
-    print("Cleanup targets:")
-    for p in to_remove:
-        if p.exists():
-            size, files = _dir_stats(p)
-            print(f"  - {p} ({files} files, {_human_bytes(size)})")
-        else:
-            print(f"  - {p} (missing)")
-
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--yes', action='store_true', help='Remove only the validated caches shown in the plan')
+    parser.add_argument('--targets', nargs='+', default=DEFAULT_TARGETS, help='Named top-level caches; research folders are refused')
+    args = parser.parse_args(argv)
+    try:
+        targets = cache_targets(ROOT, args.targets)
+    except ValueError as exc:
+        parser.error(str(exc))
+    for path in targets:
+        print(('REMOVE' if args.yes else 'PREVIEW'), path)
     if not args.yes:
-        print("Dry-run only. Re-run with --yes to delete.")
+        print('Preview only. Re-run with --yes to remove these regenerable caches.')
         return 0
-
-    for p in to_remove:
-        if p.exists():
-            print(f"Deleting {p} ...")
-            shutil.rmtree(p, ignore_errors=True)
-
-    print("Cleanup complete.")
+    for path in targets:
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+    print(f'Removed {len(targets)} disposable caches. No research evidence was targeted.')
     return 0
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     raise SystemExit(main())

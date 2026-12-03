@@ -1,0 +1,133 @@
+{
+  "predictions": 5400,
+  "source_files": {
+    "fasterrcnn_v2": "7ac85d102b76844b6c8e4d127db6eeda6a380e103a5598342110860305fef9ad",
+    "fcos": "6405b90dea7f156e3824d94ee7ec24c7ac802e7e7a4ba9133e1faa433b3bf566",
+    "retinanet_v2": "47acea7d2395c3eda4f1ae2bb3cd94dc106ef4a0c1808b63b8a2bd71b32ce64a",
+    "rtdetr": "6275a524ce9edc568febc93ae5385328100029c67771f30bce5f742305628112",
+    "yolo11": "9f56fcdffbbe912add16ecba032683bcaba160539436716a15614517ebe0e9cb",
+    "yolo8": "ea4013d1e77d27c13e8105db1ccd626f8202337d74f38dc58e8d351835bf30f0"
+  },
+  "selected_images": [
+    {
+      "image": "stop_clean/stop_clean_base_1m_0_night_1__DJI_20261105224728_0982_D.JPG",
+      "lighting": "night",
+      "material": "clean",
+      "uv_state": "off",
+      "distance_m": 1,
+      "angle_deg": 0,
+      "repeat": 1,
+      "crop_xyxy": [
+        1725,
+        974,
+        2538,
+        1787
+      ],
+      "crop_role": "display only; detector inference used the original full image",
+      "sha256": "b34f61c6999488dbee2c4ee1dd8a599b5854a477c6ced56cf195d25362ae19a2"
+    },
+    {
+      "image": "stop_clean/stop_clean_UVOn_1m_0_night_1__DJI_20261105221522_0801_D.JPG",
+      "lighting": "night",
+      "material": "clean",
+      "uv_state": "on",
+      "distance_m": 1,
+      "angle_deg": 0,
+      "repeat": 1,
+      "crop_xyxy": [
+        1762,
+        955,
+        2575,
+        1768
+      ],
+      "crop_role": "display only; detector inference used the original full image",
+      "sha256": "b4fb507357b6bc7ec4f05c62f4bc2350857f68a62ff62d6a0b6731e99f81c69b"
+    },
+    {
+      "image": "stop_paint/stop_paint_base_1m_0_night_1__DJI_20261105225229_0023_D.JPG",
+      "lighting": "night",
+      "material": "paint",
+      "uv_state": "off",
+      "distance_m": 1,
+      "angle_deg": 0,
+      "repeat": 1,
+      "crop_xyxy": [
+        1697,
+        928,
+        2510,
+        1741
+      ],
+      "crop_role": "display only; detector inference used the original full image",
+      "sha256": "4a294f57f041dc0b9f785d77265995913af8650b153292fa98238d3b72629662"
+    },
+    {
+      "image": "stop_paint/stop_paint_UVOn_1m_0_night_1__DJI_20261105225100_0003_D.JPG",
+      "lighting": "night",
+      "material": "paint",
+      "uv_state": "on",
+      "distance_m": 1,
+      "angle_deg": 0,
+      "repeat": 1,
+      "crop_xyxy": [
+        1705,
+        911,
+        2518,
+        1724
+      ],
+      "crop_role": "display only; detector inference used the original full image",
+      "sha256": "341d2f921eba4faa0c00eb60ebb9722233a51fece57ff0003e463ef2eb178207"
+    },
+    {
+      "image": "stop_spray/stop_spray_base_1m_0_night_1__DJI_20261110214211_0202_D.JPG",
+      "lighting": "night",
+      "material": "spray",
+      "uv_state": "off",
+      "distance_m": 1,
+      "angle_deg": 0,
+      "repeat": 1,
+      "crop_xyxy": [
+        1655,
+        919,
+        2468,
+        1732
+      ],
+      "crop_role": "display only; detector inference used the original full image",
+      "sha256": "f2bd953367ee496442f82351608dd6d96044d29832d0d2109c6f59a03cf7e180"
+    },
+    {
+      "image": "stop_spray/stop_spray_UVOn_1m_0_night_1__DJI_20261110215936_0302_D.JPG",
+      "lighting": "night",
+      "material": "spray",
+      "uv_state": "on",
+      "distance_m": 1,
+      "angle_deg": 0,
+      "repeat": 1,
+      "crop_xyxy": [
+        1656,
+        1032,
+        2469,
+        1845
+      ],
+      "crop_role": "display only; detector inference used the original full image",
+      "sha256": "a69fde739aec7a04ca813ed880b579d4fcfc445dcb0a94364df3bc60ebd061ca"
+    }
+  ],
+  "figures": [
+    {
+      "name": "01_physical_examples",
+      "caption": "Matched nighttime close-range examples of the clean sign, paint patch, and spray patch, with UV off (top) and on (bottom). All six panels use the 1-m, frontal, capture-1 photographs, chosen by filename conditions without selecting for detector outcomes. Each panel displays a sign-centered crop of the same pixel size; colors and exposure are unmodified. Detector evaluation used the original full-resolution photographs, not these display crops. Capture exposure and white balance may differ between photographs."
+    },
+    {
+      "name": "02_detector_summary",
+      "caption": "Mean stop-sign confidence across all six detectors for clean, paint, and spray conditions with UV off and on. Day and night use the same color scale; darker blue indicates lower confidence. Each entry uses all 75 supplied captures spanning the 25 matched distance\u2013angle settings. This overview includes daytime responses, clean-sign illumination effects, and detectors with weak or absent suppression."
+    },
+    {
+      "name": "03_night_spray_pose_matrix",
+      "caption": "Distance\u2013angle matrices for the nighttime spray patch under UV activation. Each cell averages the three supplied captures at that pose. The same [0,1] confidence scale is used for every detector; darker blue indicates lower stop-sign confidence. This explicitly labeled subset resolves the pose dependence of the strongest aggregate material/lighting condition; the overview figure reports all materials and both lighting settings."
+    },
+    {
+      "name": "04_uv_effect_by_distance",
+      "caption": "UV-induced confidence reduction for paint and spray after subtracting the clean-sign UV effect at the same distance and viewing angle. Positive values indicate additional confidence reduction beyond the clean-sign illumination response. Curves average the five measured angles and all supplied captures. Color denotes material; dashed lines show day and solid lines with markers show night. All detector panels share the same axes; segments connect measured distances without smoothing. These are differences of condition means, not paired-exposure or calibrated causal effects."
+    }
+  ]
+}

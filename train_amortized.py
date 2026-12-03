@@ -3,6 +3,10 @@
 This is the research entry point for the amortized method.  The legacy
 ``train_traffic_sign.py`` path still trains one scene-conditioned task and is
 not evidence of cross-task amortization.
+
+Support scenes share one material-placement action but each consumes detector
+images. Treat support count and EOT samples as query multipliers when estimating
+runtime. This prototype is separate from the original single-task paper path.
 """
 from __future__ import annotations
 

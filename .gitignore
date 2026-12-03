@@ -5,6 +5,7 @@ __pycache__/
 *.pyd
 *.egg-info/
 .venv/
+.local_deps/
 .env
 .env.*
 
@@ -19,6 +20,7 @@ __pycache__/
 .pytest_cache/
 .pytest_tmp*/
 .mypy_cache/
+.ruff_cache/
 
 # Checkpoints, runs, outputs
 runs/
@@ -34,7 +36,24 @@ metrics/
 *.pth
 *.pt
 slides/*.pptx
+slides/*.png
 slides/charts/*.png
+
+# Local evidence, exports, and historical snapshots. Keep small frozen patch
+# inputs under data/patches/ rather than committing generated print packages.
+/_archive/
+/artifacts/
+/results/
+/physical_experiment/
+/print_handoff/
+/Ultralytics/
+/paper/drafts/
+/paper/submissions/
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
 
 # Weights (keep a placeholder but ignore actual binaries)
 weights/

@@ -310,6 +310,38 @@ def test_next_step_query_cost_counts_day_and_triggered_eot_images():
     assert env.next_step_detector_query_cost() == 6
 
 
+def test_active_only_training_step_uses_one_detector_image_per_transform():
+    sign = _circle_sign()
+    env = TrafficSignGridEnv(
+        stop_sign_image=sign,
+        stop_sign_uv_image=sign.copy(),
+        background_images=[Image.new("RGB", (128, 128), "gray")],
+        pole_image=None,
+        img_size=(128, 128),
+        obs_size=(32, 32),
+        grid_cell_px=16,
+        cell_cover_thresh=0.10,
+        action_indexing="canonical_full_grid",
+        eval_K=3,
+        active_only_steps=True,
+        info_image_every=0,
+        transform_strength=0.0,
+        localization_iou_threshold=0.01,
+        source_class="speed limit 25",
+        detector_instance=AlwaysSourceDetector(),
+    )
+    env.reset(seed=3)
+    before = env._detector_queries
+    action = int(np.flatnonzero(env.action_masks())[0])
+    _, _, _, _, info = env.step(action)
+
+    assert env.next_step_detector_query_cost() == 3
+    assert env._detector_queries - before == 3
+    assert info["active_only_step"] is True
+    assert info["drop_day"] == pytest.approx(0.0)
+    assert info["day_preserved"] is True
+
+
 def test_impossible_hard_area_cap_fails_before_policy_sampling():
     sign = _circle_sign()
     with pytest.raises(ValueError, match="smaller than every valid"):

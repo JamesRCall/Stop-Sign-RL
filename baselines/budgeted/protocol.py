@@ -319,6 +319,13 @@ class BudgetedEvaluator:
         return self.material_pixels(indices) <= int(self.budget.material_pixel_limit)
 
     def evaluate(self, indices: Iterable[int]) -> CandidateEvaluation:
+        """Evaluate one complete proposal after checking both hard budgets.
+
+        Input indices are action tokens, not necessarily unique cells: palette
+        mode gives multiple material tokens per cell, hence the separate group
+        validation. Repeated valid proposals still cost queries; there is no
+        uncharged memoization hidden in this comparison boundary.
+        """
         candidate = canonical_candidate(indices, self.dimension)
         self._validate_selectable(candidate)
         self._validate_candidate_groups(candidate)
@@ -340,6 +347,8 @@ class BudgetedEvaluator:
         try:
             observation = self.oracle.evaluate(candidate)
         except BaseException:
+            # A target can fail after processing only part of its batch. Charge
+            # that measured partial use even though no candidate score is saved.
             counter_after_failure = _oracle_counter(self.oracle)
             if counter_before is not None and counter_after_failure is not None:
                 actual_failure_queries = (

@@ -1,0 +1,86 @@
+{
+  "model": "yolo11",
+  "method": "DIRP / PPO",
+  "selection_rule": "minimum saved successful area_frac with an explicit cell trace; tie: lower after_conf, episode_index, source path",
+  "selection_is_global_optimum": false,
+  "source_file": "runs\\paper_data\\eval\\yolo11_summary.json",
+  "source_sha256": "25eeb32ed1bb86a7098a5933c13cd93e8b5ba29eb4940e409b37e11146ea9e92",
+  "source_model_checkpoint": "_runs/finished_detectors/ppo_grid_uv_yolo11_227328_steps.zip",
+  "source_vecnormalize": "_runs/finished_detectors/ppo_grid_uv_yolo11_vecnormalize.pkl",
+  "source_pools": [
+    {
+      "file": "runs\\paper_data\\eval\\yolo11_summary.json",
+      "episodes": 100,
+      "successful_recoverable_traces": 100
+    },
+    {
+      "file": "runs\\paper_data\\compare\\yolo11_N5_seed1000\\ppo_summary.json",
+      "episodes": 5,
+      "successful_recoverable_traces": 5
+    }
+  ],
+  "episode": {
+    "episode_index": 28,
+    "seed": 1028,
+    "success": true,
+    "steps": 22,
+    "base_conf": 0.9658829768498739,
+    "after_conf": 0.16823793450991312,
+    "drop_on": 0.7976450423399608,
+    "drop_day": 0.0005894899368286133,
+    "area_frac": 0.09954751131221719,
+    "drop_per_area": 8.012707016233243,
+    "mean_iou": 0.6666666666666666,
+    "misclass_rate": 0.3333333333333333,
+    "selected_cells": 22.0,
+    "reward_final": 0.9869005307567206,
+    "eval_K_used": 3.0,
+    "runtime_sec": 3.5578854996711016,
+    "runtime_per_step_sec": 0.16172206816686827,
+    "area_cap_exceeded": false,
+    "note": "",
+    "trace": {
+      "phase": "grid_uv",
+      "grid_cell_px": 16,
+      "selected_indices": [
+        5,
+        39,
+        46,
+        70,
+        85,
+        87,
+        100,
+        104,
+        113,
+        117,
+        150,
+        171,
+        173,
+        174,
+        177,
+        187,
+        202,
+        218,
+        223,
+        234,
+        260,
+        266
+      ],
+      "place_seed": 722553455,
+      "transform_seeds": [
+        389507598,
+        305219561,
+        1799643361
+      ]
+    },
+    "overlay_image_path": "",
+    "composited_image_path": ""
+  },
+  "lowest_area_success_in_100_episode_summary": {
+    "episode_index": 28,
+    "seed": 1028,
+    "area_frac": 0.09954751131221719,
+    "after_conf": 0.16823793450991312
+  },
+  "warning": "Scene-conditioned digital success is not certification of this fixed physical layout. Some 100-episode summaries lack cell traces."
+}

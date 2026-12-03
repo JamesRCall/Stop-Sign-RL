@@ -11,12 +11,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
-      - name: Install lightweight test dependencies
-        run: python -m pip install numpy Pillow gymnasium pytest ruff
+          python-version: "3.11"
+      - name: Install CPU PyTorch
+        run: python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - name: Install the project dependencies
+        run: python -m pip install -r requirements.txt
       - name: Compile Python sources
-        run: python -m compileall -q -x '(^|/)\.venv(/|$)' .
+        run: python -m compileall -q baselines detectors envs patchrl tests tools utils train_single_stop_sign.py train_amortized.py train_traffic_sign.py
       - name: Unit tests
         run: python -m pytest -q
       - name: Lint high-confidence errors
-        run: ruff check --select E9,F63,F7,F82 .
+        run: ruff check --select E9,F63,F7,F82 baselines detectors envs patchrl tests tools utils train_single_stop_sign.py train_amortized.py train_traffic_sign.py

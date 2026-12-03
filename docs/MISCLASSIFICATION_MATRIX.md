@@ -97,7 +97,7 @@ git lfs pull
 python3.10 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m pip install -r requirements.txt
 
 test -f weights/yolov8n.pt
 test -f weights/yolo11n.pt

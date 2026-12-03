@@ -3,6 +3,10 @@
 Notes:
   - Action masking is enabled (duplicate grid cells are masked out).
   - Observations are VecNormalize'd; stats are saved alongside checkpoints.
+  - Keep this module and TrafficSignFeatureExtractor importable: serialized
+    historical policies reference their Python module/class names.
+  - New single-task CLI users should enter through train_traffic_sign.py.
+    See docs/LAB_HANDOFF.md before launching a long detector-query run.
 """
 
 import os, glob, time, argparse, re, random
@@ -221,6 +225,8 @@ class LinearRampModelAttrCallback(BaseCallback):
 
 
 class SaveVecNormalizeCallback(BaseCallback):
+    # Policy weights alone are insufficient: evaluation must apply the same
+    # running observation normalization saved with the chosen checkpoint.
     """
     Periodically save VecNormalize stats alongside checkpoints.
 
@@ -439,6 +445,8 @@ def make_env_factory(
         Callable that builds a monitored env.
     """
     def _init():
+        # Construct the detector inside the worker, rather than sharing a loaded
+        # GPU object across subprocesses. Each worker owns its environment state.
         paint_list = list(uv_paints) if uv_paints else [YELLOW_GLOW]
         env = TrafficSignGridEnv(
             stop_sign_image=sign_plain,

@@ -968,7 +968,12 @@ def _validate_args(args: argparse.Namespace) -> None:
 
 
 def run_certification(args: argparse.Namespace) -> Dict[str, Any]:
-    """Run deterministic, non-adaptive certification and return its report."""
+    """Measure a preselected pattern on fresh scenes without policy adaptation.
+
+    Pattern/config identity is checked before scoring and after each reset.
+    Confidence intervals quantify these declared trials; they do not repair
+    a pattern selected using the same final evaluation outcomes.
+    """
     _validate_args(args)
     overall_start = time.perf_counter()
     pattern_path = Path(args.pattern_json)

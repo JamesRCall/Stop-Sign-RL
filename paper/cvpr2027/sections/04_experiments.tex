@@ -1,0 +1,286 @@
+We evaluate DIRP in both controlled digital simulations and physical experiments. Our evaluation is designed to address four central research questions: \textbf{R1} whether UV activation reliably suppresses stop sign detection, \textbf{R2} whether daylight detection is preserved, \textbf{R3} whether the attack transfers across heterogeneous detector architectures, and \textbf{R4} whether suppression remains robust under viewpoint, distance, and illumination variations.
+%viewpoint, illumination, and motion variations.
+
+\subsection{Experimental Setup}
+
+\noindent\textbf{Object detectors.}
+We evaluate DIRP across six detectors representing major architectural paradigms: 
+YOLOv8n and YOLOv11n~\cite{ultralytics_yolo_2025}, 
+Faster R-CNNv2~\cite{ren2015fasterrcnn,torchvision_frcnn_v2_doc}, 
+RetinaNetv2~\cite{lin2017focal,torchvision_retinanet_doc}, 
+FCOS~\cite{tian2019fcos,torchvision_fcos_doc}, 
+and the transformer-based RT-DETR~\cite{zhao2023rtdetr}. 
+All detectors use their default preprocessing and inference settings without adversarial fine-tuning.
+
+\noindent\textbf{Optimization framework.}
+Patch optimization uses PPO~\cite{schulman2017ppo} implemented with Stable-Baselines3~\cite{raffin2021sb3} 
+and MaskablePPO~\cite{sb3contrib_maskableppo_doc}. 
+The environment is implemented in PyTorch~\cite{paszke2019pytorch} using the Gymnasium interface~\cite{gymnasium2025}. 
+Following recommended RL evaluation practices~\cite{henderson2018rlmatters,colas2019hitchhiker}, 
+we use matched random seeds for the reported detector-specific evaluations.
+
+
+\noindent\textbf{Baselines.}
+We compare DIRP against Random Patch, Greedy Suppression, and adapted versions of FIPatch and IMPACT under matched transformations. Random Patch samples random grid-cell sequences, while Greedy Suppression selects perturbations that maximize immediate confidence reduction. FIPatch and IMPACT are adapted to the detector-based UV attack setting. Unlike DIRP, the adapted methods allow RGB color optimization and finer pixel-level perturbations, providing greater flexibility in patch construction. 
+
+\noindent\textbf{Patch parameterization and reproduction.}
+In digital experiments the patch policy operates on a $16\times16$ grid projected onto the stop sign surface. 
+In a preliminary six-detector color sweep, yellow achieved the highest mean UV confidence reduction (0.388) and is fixed for the main experiments. 
+The optimized digital patch is exported and reproduced using UV-reactive fluorescent paint and spray for physical tests.
+
+\noindent\textbf{Robust optimization.}
+During optimization we incorporate Expectation over Transformation (EoT)~\cite{athalye2018synthesizing}, 
+sampling stochastic geometric and photometric transformations including rotations (up to $\pm6^\circ$), 
+scale jitter, perspective distortion, and illumination variation. 
+These augmentations improve robustness to viewpoint and lighting changes and support evaluation of \textbf{R4}.
+
+\noindent\textbf{Evaluation metrics.}
+For digital experiments, we measure stop sign detection confidence as the maximum predicted probability for the stop sign class. 
+%We report confidence under UV-off daylight ($c_{\text{day}}$) and UV-on activation ($c_{\text{on}}$). 
+We denote clean daylight confidence by $c^0_{\text{day}}$ and
+patched UV-off and UV-on confidence by $c_{\text{day}}$ and
+$c_{\text{on}}$, respectively.
+We report the mean signed daylight drop
+$\overline{\Delta}^{\text{day}}
+=\frac{1}{100}\sum_{i=1}^{100}
+(c^0_{\text{day},i}-c_{\text{day},i})$;
+negative values indicate increased confidence.
+In physical experiments we measure confidence under normal illumination ($c_{\text{norm}}$) and UV illumination ($c_{\text{uv}}$), 
+and define confidence reduction as $\Delta = c_{\text{norm}} - c_{\text{uv}}$. 
+For digital experiments, we report ASR@0.2 with threshold $\tau_{\text{conf}} = 0.20$ and misclassification rate. Finalized physical still-image results use $c_{\mathrm{off}}=c_{\text{norm}}$ and $c_{\mathrm{on}}=c_{\text{uv}}$; their descriptive low-confidence rates include clean detection failures.
+
+\subsection{Digital Experiments}
+
+For digital experiments, the patch policy is trained separately for each detector using the RL framework described in Secs.~\ref{sec:mdp}--\ref{sec:ppo} and Algorithms~\ref{alg:dirp_episode}--\ref{alg:dirp_step}. After training, the learned policy is frozen and evaluated over 100 matched-seed episodes per detector. We construct a paired composite benchmark in which optimized UV textures are overlaid onto stop sign images under three synchronized conditions: baseline (no patch), daylight overlay (UV-off), and UV-activated overlay. All geometric and photometric transformations are shared between detectors to ensure matched evaluation.
+
+\begin{table}[!t]
+\centering
+\caption{Digital attack performance over 100 evaluation episodes
+per detector. We report mean clean daylight confidence
+($c^0_{\text{day}}$), UV-activated confidence ($c_{\text{on}}$),
+signed daylight drop ($\overline{\Delta}^{\text{day}}$),
+patch area ratio, ASR@0.2, and misclassification rate.
+Negative daylight drops indicate increased confidence.}
+\label{tab:digital_performance}
+
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.05}
+
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccccc}
+\toprule
+Detector
+& $c^0_{\text{day}}$
+& $c_{\text{on}}$
+& $\overline{\Delta}^{\text{day}}$
+& Area
+& ASR@0.2
+& Miscls. \\
+\midrule
+YOLOv8
+& 0.965
+& \textbf{0.165}
+& $-0.00117$
+& \textbf{0.178}
+& \textbf{1.000}
+& 0.050 \\
+
+YOLOv11
+& 0.960
+& 0.167
+& $-0.00104$
+& 0.179
+& \textbf{1.000}
+& 0.087 \\
+
+FCOS
+& 0.889
+& 0.189
+& $+0.01169$
+& 0.451
+& 0.860
+& \textbf{0.913} \\
+
+RetNetv2
+& 0.9997
+& 0.174
+& $+0.00001$
+& 0.220
+& \textbf{1.000}
+& 0.283 \\
+
+FRCNNv2
+& 0.9997
+& 0.198
+& $-0.00006$
+& 0.390
+& 0.940
+& 0.520 \\
+
+RT-DETR
+& 0.970
+& 0.201
+& $-0.00073$
+& 0.307
+& 0.970
+& 0.837 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+% \begin{table}[!t]
+% \centering
+% \caption{Digital attack performance across detectors over 100 evaluation episodes. We report mean baseline confidence ($c_{\text{day}}$), UV-activated confidence ($c_{\text{on}}$), patch area ratio, ASR@0.2, and misclassification rate.}
+% \label{tab:digital_performance}
+% \scriptsize
+% \setlength{\tabcolsep}{2pt}
+% \renewcommand{\arraystretch}{1.05}
+% \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc}
+% \toprule
+% Detector & $c_{\text{day}}$ & $c_{\text{on}}$ & Area & ASR@0.2 & Miscls. \\
+% \midrule
+% YOLOv8 & 0.965 & \textbf{0.165} & \textbf{0.178} & \textbf{1.000} & 0.050 \\
+% YOLOv11 & 0.960 & 0.167 & 0.179 & \textbf{1.000} & 0.087 \\
+% FCOS & 0.889 & 0.189 & 0.451 & 0.860 & \textbf{0.913} \\
+% RetNetv2 & 0.999 & 0.174 & 0.220 & \textbf{1.000} & 0.283 \\
+% FRCNNv2 & 0.999 & 0.198 & 0.390 & 0.940 & 0.520 \\
+% RT-DETR & 0.970 & 0.200 & 0.307 & 0.970 & 0.837 \\
+% \bottomrule
+% \end{tabular*}
+% \end{table}
+
+Table~\ref{tab:digital_performance} summarizes digital attack performance across six detectors. Baseline confidence remains high (0.889--0.9997), while UV activation substantially reduces confidence, achieving ASR@0.2 between 0.86 and 1.00 (\textbf{R1}). %Daylight confidence decreases by no more than 0.05 across all 600 evaluation episodes (\textbf{R2}). 
+Mean signed daylight drops range from $-0.00117$ to $0.01169$,
+and the largest episode-level drop across all 600 episodes is
+$0.04789$ ($<0.05$), supporting daylight preservation
+(\textbf{R2}). DIRP achieves strong suppression across heterogeneous detector architectures, with cross-detector transfer evaluated separately in the physical experiments (\textbf{R3}). Misclassification rates reach 0.913 for FCOS and 0.837 for RT-DETR. Additional comparisons and qualitative examples are provided in the Appendix.
+
+Table~\ref{tab:method_comparison_singlecol} compares DIRP with Greedy, Random, FIPatch, and IMPACT. DIRP achieves 100\% ASR@0.2 across all six detectors in the five-seed comparison, succeeding in all 30 evaluations, compared with 21 for Greedy, 11 for IMPACT, and none for FIPatch. Although IMPACT shows promising results on YOLOv8 and YOLOv11, its effectiveness drops sharply on other architectures, achieving 0\% ASR on FCOS and Faster R-CNN and only 0\%/20\% on RetinaNetv2 and RT-DETR. DIRP also uses smaller patches than IMPACT across all six detectors, despite optimizing a single fixed color. DIRP records the lowest evaluation runtime on every detector, ranging from 0.092 to 1.130 minutes per episode, excluding PPO training. 
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of DIRP, Greedy, Random, FIPatch, and IMPACT across detectors. We report ASR@0.2, mean patch area ratio, and mean runtime per episode/search (minutes; policy training excluded). All runtimes were measured on an NVIDIA RTX PRO 6000 Blackwell GPU. Each method uses five configured seed groups. Random reports selected best-of-50 patch outcomes and complete search runtimes, averaged over five searches (250 trial records with 54 distinct trial-seed identifiers). FIPatch and IMPACT are detector/UV adaptations. Bold denotes highest ASR or lowest area/time, including ties.}
+\label{tab:method_comparison_singlecol}
+
+\scriptsize
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.0}
+
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccccccccc}
+\toprule
+& \multicolumn{3}{c}{DIRP}
+& \multicolumn{3}{c}{Greedy}
+& \multicolumn{3}{c}{Random}
+& \multicolumn{3}{c}{FIPatch}
+& \multicolumn{3}{c}{IMPACT} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+\cmidrule(lr){11-13}\cmidrule(lr){14-16}
+Detector
+& ASR & Area & Time
+& ASR & Area & Time
+& ASR & Area & Time
+& ASR & Area & Time
+& ASR & Area & Time \\
+\midrule
+YOLOv8
+& \textbf{1.000} & 0.161 & \textbf{0.092}
+& \textbf{1.000} & \textbf{0.123} & 15.460
+& \textbf{1.000} & 0.421 & 13.638
+& 0.000 & 0.457 & 3.850
+& \textbf{1.000} & 0.481 & 4.128 \\
+YOLOv11
+& \textbf{1.000} & \textbf{0.143} & \textbf{0.132}
+& \textbf{1.000} & 0.173 & 27.862
+& \textbf{1.000} & 0.401 & 17.939
+& 0.000 & 0.386 & 3.825
+& \textbf{1.000} & 0.489 & 4.188 \\
+FCOS
+& \textbf{1.000} & 0.454 & \textbf{1.130}
+& \textbf{1.000} & \textbf{0.233} & 48.143
+& 0.372 & 0.908 & 54.211
+& 0.000 & 0.461 & 4.792
+& 0.000 & 0.490 & 7.059 \\
+RetNetv2
+& \textbf{1.000} & 0.227 & \textbf{0.760}
+& \textbf{1.000} & \textbf{0.187} & 84.765
+& \textbf{1.000} & 0.540 & 50.554
+& 0.000 & 0.403 & 5.484
+& 0.000 & 0.490 & 8.584 \\
+FRCNNv2
+& \textbf{1.000} & \textbf{0.343} & \textbf{0.344}
+& 0.000 & 1.000 & 101.229
+& 0.088 & 0.985 & 49.392
+& 0.000 & 0.458 & 8.366
+& 0.000 & 0.491 & 8.854 \\
+RT-DETR
+& \textbf{1.000} & 0.289 & \textbf{0.210}
+& 0.200 & 0.988 & 70.989
+& 0.400 & 0.895 & 31.336
+& 0.000 & \textbf{0.238} & 4.574
+& 0.200 & 0.491 & 5.509 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+We evaluate viewpoint robustness from $-24^\circ$ to $+24^\circ$ (Table~\ref{tab:angle_conf_yolo}). DIRP maintains confidence suppression across the evaluated angles, although performance varies with viewpoint (\textbf{R4}). IMPACT achieves lower confidence at several angles, particularly on YOLOv8, but requires substantially greater patch coverage. On YOLOv8 and YOLOv11, IMPACT covers approximately 48.5\% of the sign, compared with only 16\% and 14\% for DIRP. This larger footprint raises concerns about the visual concealment of the resulting patches, highlighting the importance of balancing attack effectiveness with patch area.
+
+\begin{table}[tbp]
+\centering
+\caption{Mean post-attack stop sign confidence across sign rotation angles for YOLOv8 and YOLOv11 under DIRP, Greedy, Random, FIPatch, and IMPACT, averaged over 5 runs. Random replays the selected best-of-50 patch from each run. FIPatch and IMPACT replay saved detector/UV-adapted patches. Bold denotes the lowest mean confidence at each angle.}
+\label{tab:angle_conf_yolo}
+
+\scriptsize
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{1.0}
+
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llccccccccc}
+\toprule
+Detector & Method
+& $-24^\circ$ & $-18^\circ$ & $-12^\circ$ & $-6^\circ$ & $0^\circ$
+& $6^\circ$ & $12^\circ$ & $18^\circ$ & $24^\circ$ \\
+\midrule
+\multirow{5}{*}{YOLOv8}
+& DIRP
+& 0.329 & 0.363 & 0.332 & 0.287 & 0.167
+& 0.377 & 0.411 & 0.359 & 0.248 \\
+& Greedy
+& 0.476 & 0.468 & 0.533 & 0.498 & \textbf{0.151}
+& 0.616 & 0.658 & 0.528 & 0.434 \\
+& Random
+& 0.166 & 0.239 & 0.471 & 0.604 & 0.156
+& 0.801 & 0.806 & 0.544 & 0.294 \\
+& FIPatch
+& 0.296 & 0.309 & 0.366 & 0.485 & 0.553
+& 0.507 & 0.399 & 0.330 & 0.236 \\
+& IMPACT
+& \textbf{0.000} & \textbf{0.000} & \textbf{0.000}
+& \textbf{0.031} & 0.221 & \textbf{0.109}
+& \textbf{0.000} & \textbf{0.000} & \textbf{0.000} \\
+\midrule
+\multirow{5}{*}{YOLOv11}
+& DIRP
+& 0.292 & 0.301 & 0.312 & 0.220 & 0.147
+& 0.202 & 0.308 & 0.419 & 0.501 \\
+& Greedy
+& 0.692 & 0.763 & 0.818 & 0.575 & 0.159
+& 0.422 & 0.565 & 0.594 & 0.584 \\
+& Random
+& 0.342 & 0.298 & 0.445 & 0.421 & 0.195
+& 0.209 & \textbf{0.182} & \textbf{0.105} & \textbf{0.186} \\
+& FIPatch
+& 0.820 & 0.841 & 0.834 & 0.835 & 0.822
+& 0.789 & 0.800 & 0.855 & 0.875 \\
+& IMPACT
+& \textbf{0.135} & \textbf{0.161} & \textbf{0.202}
+& \textbf{0.135} & \textbf{0.102} & \textbf{0.180}
+& 0.215 & 0.267 & 0.308 \\
+\bottomrule
+\end{tabular*}
+
+\end{table}
+
+The detector-specific digital results demonstrate effective optimization across YOLO, FCOS, Faster R-CNN, RetinaNet, and RT-DETR; physical transfer of a single layout is evaluated below.
+
+\input{sections/04_physical_results}
+
+\noindent\textbf{Ethical considerations and defenses.}
+This work studies vulnerabilities in vision-based TSR systems to better understand risks in autonomous driving camera perception. Our experiments are conducted on controlled replicas and do not involve modifying public infrastructure. The goal of this research is to inform the design of more robust perception systems. Potential defenses include multi-spectral sensing, adversarially robust training with illumination-conditioned perturbations, and cross-sensor verification with map priors or LiDAR. Camera-side UV filtering alone may be insufficient because UV-reactive materials emit visible fluorescence. We hope these findings encourage further research to improve the robustness of safety-critical perception systems.
